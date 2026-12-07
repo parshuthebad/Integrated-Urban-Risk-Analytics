@@ -20,6 +20,7 @@ from .services.inference import InferenceService
 from .services.recommendations import rule_matches
 
 inference=InferenceService(os.getenv("MODEL_DIR","models"))
+# Creates database tables and inserts default configuration and clearly labeled demo inventory.
 def initialize_database():
     """Create missing tables and seed default configuration and demo inventory."""
     Base.metadata.create_all(bind=engine)
@@ -63,6 +64,7 @@ async def lifespan(app):
     initialize_database()
     yield
 
+# Defines the valid incident workflow states and allowed transitions between them.
 STATUSES=["Reported","Under Assessment","Awaiting Approval","Resources Allocated","In Progress","Resolved","Closed"]
 TRANSITIONS={
  "Reported":{"Under Assessment","Awaiting Approval"},
@@ -73,6 +75,7 @@ TRANSITIONS={
  "Resolved":{"Closed","In Progress"},
  "Closed":set()
 }
+# Lists resource categories shared by API responses, forms, and recommendation rules.
 RESOURCE_CATEGORIES=[
  "Traffic management personnel","Road inspection teams","Road maintenance crews",
  "DOT operational vehicles","Road clearance and maintenance equipment",
@@ -81,9 +84,11 @@ RESOURCE_CATEGORIES=[
 
 app=FastAPI(title="Integrated Urban Risk Analytics and Resource Prioritization System",
     version="1.0.0",description="State DOT Transportation Management Center decision-support application.",lifespan=lifespan)
+# Allows browser requests only from the configured frontend origins.
 origins=os.getenv("CORS_ORIGINS","http://127.0.0.1:5500,http://localhost:5500").split(",")
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,allow_methods=["*"],allow_headers=["*"])
 
+# Converts an ORM incident into the stable JSON structure used by API responses.
 def _incident_dict(x):
     return {"id":x.id,"incident_code":x.incident_code,"report_time":x.report_time.isoformat(),
       "operator_name":x.operator_name,"description":x.description,"latitude":x.latitude,"longitude":x.longitude,
@@ -97,13 +102,16 @@ def _incident_dict(x):
       "priority_components":x.priority_components,"model_inputs":x.model_inputs,
       "created_at":x.created_at.isoformat() if x.created_at else None}
 
+# Adds a structured audit record for a create, update, delete, or workflow action.
 def _record_change(db,action,entity_type,entity_id,actor,details):
     db.add(models.History(action=action,entity_type=entity_type,entity_id=str(entity_id),
       actor=(actor or "Unspecified operator")[:120],details=jsonable_encoder(details)))
 
+# Serializes only the selected model fields for before-and-after audit snapshots.
 def _record_values(item,fields):
     return jsonable_encoder({field:getattr(item,field) for field in fields})
 
+# Reads a persisted configuration value, falling back to its application default.
 def _config(db,key,default):
     row=db.query(models.PriorityConfig).filter_by(config_key=key).first()
     return row.config_value if row else default
@@ -151,10 +159,17 @@ def _assess(db,incident):
     return output,priority
 
 @app.get("/")
+# Provides a small API overview and documents the system's intended operational scope.
 def root():
     return {"application":app.title,"status":"running","docs":"/docs","scope":"manual incident workflows; the frontend separately displays a keyless Austin-only public traffic feed; no automatic dispatch"}
 
+@app.head("/")
+# Answers platform availability probes without returning a response body.
+def root_head():
+    return Response(status_code=200)
+
 @app.get("/health")
+# Checks database connectivity and reports whether both inference artifacts loaded.
 def health():
     from sqlalchemy import text as sql_text
     try:
@@ -166,6 +181,7 @@ def health():
       "clustering_model_loaded":inference.cluster is not None}
 
 @app.get("/api/meta")
+# Returns supported incident statuses, resource categories, and model feature names.
 def meta():
     return {"statuses":STATUSES,"resource_categories":RESOURCE_CATEGORIES,
       "model_features":["Start_Lat","Start_Lng","Temperature(F)","Humidity(%)","Pressure(in)","Visibility(mi)",
@@ -174,6 +190,7 @@ def meta():
         "Railway","Roundabout","Station","Stop","Traffic_Calming","Traffic_Signal","Turning_Loop"]}
 
 @app.get("/api/dashboard")
+# Aggregates current operations and historical analytics for the overview dashboard.
 def dashboard(db:Session=Depends(get_db)):
     total=db.query(models.Incident).count()
     open_count=db.query(models.Incident).filter(models.Incident.status!="Closed").count()
@@ -188,6 +205,7 @@ def dashboard(db:Session=Depends(get_db)):
       "incidents_by_priority":{s:db.query(models.Incident).filter_by(priority_level=s).count()
         for s in ["Critical Priority","High Priority","Medium Priority","Low Priority"]}}
 
+# Builds the reusable incident query and validates optional date boundaries.
 def _filtered_incident_query(db,status=None,priority=None,severity=None,date_from=None,date_to=None):
     q=db.query(models.Incident)
     if status: q=q.filter_by(status=status)
@@ -202,6 +220,7 @@ def _filtered_incident_query(db,status=None,priority=None,severity=None,date_fro
     return q
 
 @app.get("/api/incidents")
+# Searches, filters, sorts, and paginates incident records for the register.
 def list_incidents(search:str|None=None,status:str|None=None,priority:str|None=None,severity:int|None=None,
                    date_from:str|None=None,date_to:str|None=None,sort_by:str="created_at",sort_order:str="desc",
                    limit:int=100,offset:int=0,db:Session=Depends(get_db)):
@@ -219,6 +238,7 @@ def list_incidents(search:str|None=None,status:str|None=None,priority:str|None=N
     return [_incident_dict(x) for x in q.order_by(ordering).offset(offset).limit(min(limit,500)).all()]
 
 @app.post("/api/incidents",status_code=201)
+# Creates an incident, records its initial assessment, and audits the registration.
 def create_incident(payload:IncidentCreate,db:Session=Depends(get_db)):
     code=payload.incident_code or f"TMC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
     incident=models.Incident(incident_code=code,**payload.model_dump(exclude={"incident_code"}))
@@ -238,6 +258,7 @@ def create_incident(payload:IncidentCreate,db:Session=Depends(get_db)):
         db.rollback(); raise HTTPException(400,f"Incident could not be assessed or saved: {exc}")
 
 @app.get("/api/incidents/{incident_id}")
+# Returns one incident together with its assessment and related workflow history.
 def get_incident(incident_id:int,db:Session=Depends(get_db)):
     x=db.get(models.Incident,incident_id)
     if not x: raise HTTPException(404,"Incident not found")
@@ -251,6 +272,7 @@ def get_incident(incident_id:int,db:Session=Depends(get_db)):
       "status_history":[{"from":h.from_status,"to":h.to_status,"note":h.note,"operator":h.operator_name,"created_at":h.created_at.isoformat()} for h in x.history]}
 
 @app.put("/api/incidents/{incident_id}")
+# Updates an incident, reruns assessment, and records the changed values.
 def update_incident(incident_id:int,payload:IncidentUpdate,db:Session=Depends(get_db)):
     x=db.get(models.Incident,incident_id)
     if not x: raise HTTPException(404,"Incident not found")
@@ -265,6 +287,7 @@ def update_incident(incident_id:int,payload:IncidentUpdate,db:Session=Depends(ge
     except Exception as exc: db.rollback(); raise HTTPException(400,str(exc))
 
 @app.delete("/api/incidents/{incident_id}")
+# Deletes an incident only when allocation history does not require preserving it.
 def delete_incident(incident_id:int,db:Session=Depends(get_db)):
     x=db.get(models.Incident,incident_id)
     if not x: raise HTTPException(404,"Incident not found")
@@ -286,6 +309,7 @@ def delete_incident(incident_id:int,db:Session=Depends(get_db)):
     db.commit(); return {"deleted":True,"incident_id":incident_id}
 
 @app.post("/api/incidents/{incident_id}/recommendations")
+# Creates matching resource proposals without allocating inventory.
 def generate_recommendations(incident_id:int,db:Session=Depends(get_db)):
     x=db.get(models.Incident,incident_id)
     if not x: raise HTTPException(404,"Incident not found")
@@ -317,6 +341,7 @@ def generate_recommendations(incident_id:int,db:Session=Depends(get_db)):
       "available":r.resource.available_quantity,"reason":r.reason,"status":r.status} for r in created]
 
 @app.get("/api/recommendations")
+# Lists proposed and reviewed recommendations, optionally filtered by status.
 def list_recommendations(status:str|None=None,db:Session=Depends(get_db)):
     q=db.query(models.Recommendation)
     if status: q=q.filter_by(status=status)
@@ -326,6 +351,7 @@ def list_recommendations(status:str|None=None,db:Session=Depends(get_db)):
       for r in q.order_by(models.Recommendation.created_at.desc()).all()]
 
 @app.delete("/api/recommendations/{recommendation_id}")
+# Removes a proposal only while it is still pending human review.
 def delete_recommendation(recommendation_id:int,db:Session=Depends(get_db)):
     rec=db.get(models.Recommendation,recommendation_id)
     if not rec: raise HTTPException(404,"Recommendation not found")
@@ -381,6 +407,7 @@ def review_recommendation(recommendation_id:int,payload:ReviewRecommendation,db:
         db.rollback(); raise HTTPException(400,f"Allocation transaction rolled back: {exc}")
 
 @app.get("/api/allocations")
+# Lists allocations with their incident, resource, operator, and release details.
 def list_allocations(db:Session=Depends(get_db)):
     return [{"id":a.id,"incident_id":a.incident_id,"incident_code":a.incident.incident_code,
       "resource_id":a.resource_id,"resource":a.resource.name,"quantity":a.quantity,"status":a.status,
@@ -388,6 +415,7 @@ def list_allocations(db:Session=Depends(get_db)):
       for a in db.query(models.Allocation).order_by(models.Allocation.allocated_at.desc()).all()]
 
 @app.post("/api/allocations/{allocation_id}/release")
+# Releases an active allocation and restores its quantity in one transaction.
 def release_allocation(allocation_id:int,payload:ReleaseAllocation,db:Session=Depends(get_db)):
     a=db.query(models.Allocation).filter_by(id=allocation_id).with_for_update().first()
     if not a: raise HTTPException(404,"Allocation not found")
@@ -420,6 +448,7 @@ def release_allocation(allocation_id:int,payload:ReleaseAllocation,db:Session=De
     except Exception as exc: db.rollback(); raise HTTPException(400,f"Release transaction rolled back: {exc}")
 
 @app.post("/api/incidents/{incident_id}/interventions",status_code=201)
+# Adds an operator-recorded intervention to an existing incident.
 def add_intervention(incident_id:int,payload:InterventionCreate,db:Session=Depends(get_db)):
     x=db.get(models.Incident,incident_id)
     if not x: raise HTTPException(404,"Incident not found")
@@ -430,6 +459,7 @@ def add_intervention(incident_id:int,payload:InterventionCreate,db:Session=Depen
     return {"id":item.id,"incident_id":incident_id,"created_at":item.created_at.isoformat()}
 
 @app.put("/api/interventions/{intervention_id}")
+# Updates the supplied fields of an existing intervention and records an audit event.
 def update_intervention(intervention_id:int,payload:InterventionUpdate,db:Session=Depends(get_db)):
     item=db.get(models.Intervention,intervention_id)
     if not item: raise HTTPException(404,"Intervention not found")
@@ -445,6 +475,7 @@ def update_intervention(intervention_id:int,payload:InterventionUpdate,db:Sessio
             "notes":item.notes,"operator_name":item.operator_name,"updated":True}
 
 @app.delete("/api/interventions/{intervention_id}")
+# Deletes an intervention record while preserving its prior values in the audit log.
 def delete_intervention(intervention_id:int,db:Session=Depends(get_db)):
     item=db.get(models.Intervention,intervention_id)
     if not item: raise HTTPException(404,"Intervention not found")
@@ -455,6 +486,7 @@ def delete_intervention(intervention_id:int,db:Session=Depends(get_db)):
     return {"deleted":True,"intervention_id":intervention_id}
 
 @app.post("/api/incidents/{incident_id}/status")
+# Validates and records an allowed incident status transition.
 def change_status(incident_id:int,payload:StatusChange,db:Session=Depends(get_db)):
     x=db.get(models.Incident,incident_id)
     if not x: raise HTTPException(404,"Incident not found")
@@ -469,6 +501,7 @@ def change_status(incident_id:int,payload:StatusChange,db:Session=Depends(get_db
     db.commit(); return {"incident_id":x.id,"status":x.status}
 
 @app.get("/api/resources")
+# Lists DOT resources in category and name order.
 def list_resources(db:Session=Depends(get_db)):
     return [{"id":r.id,"resource_code":r.resource_code,"name":r.name,"category":r.category,
       "description":r.description,"total_quantity":r.total_quantity,"available_quantity":r.available_quantity,
@@ -477,6 +510,7 @@ def list_resources(db:Session=Depends(get_db)):
       for r in db.query(models.Resource).order_by(models.Resource.category,models.Resource.name).all()]
 
 @app.post("/api/resources",status_code=201)
+# Creates a resource after checking its available and allocated quantities.
 def create_resource(payload:ResourceCreate,db:Session=Depends(get_db)):
     if payload.available_quantity+payload.allocated_quantity>payload.total_quantity:
         raise HTTPException(422,"Available + allocated quantity cannot exceed total quantity.")
@@ -488,6 +522,7 @@ def create_resource(payload:ResourceCreate,db:Session=Depends(get_db)):
     except IntegrityError: db.rollback(); raise HTTPException(409,"Resource code already exists.")
 
 @app.put("/api/resources/{resource_id}")
+# Updates resource details while keeping inventory changes within workflow rules.
 def update_resource(resource_id:int,payload:ResourceUpdate,db:Session=Depends(get_db)):
     item=db.get(models.Resource,resource_id)
     if not item: raise HTTPException(404,"Resource not found")
@@ -507,6 +542,7 @@ def update_resource(resource_id:int,payload:ResourceUpdate,db:Session=Depends(ge
         db.rollback(); raise HTTPException(409,"Resource update conflicts with existing inventory records.")
 
 @app.delete("/api/resources/{resource_id}")
+# Prevents deleting inventory that is allocated or referenced by recommendations.
 def delete_resource(resource_id:int,db:Session=Depends(get_db)):
     item=db.get(models.Resource,resource_id)
     if not item: raise HTTPException(404,"Resource not found")
@@ -521,10 +557,12 @@ def delete_resource(resource_id:int,db:Session=Depends(get_db)):
     db.commit(); return {"deleted":True}
 
 @app.get("/api/priority-config")
+# Returns the active scoring weights and priority thresholds.
 def get_priority_config(db:Session=Depends(get_db)):
     return {"weights":_config(db,"weights",DEFAULT_WEIGHTS),"thresholds":_config(db,"thresholds",DEFAULT_THRESHOLDS)}
 
 @app.put("/api/priority-config")
+# Validates and saves new scoring weights or thresholds with change history.
 def update_priority_config(payload:dict,db:Session=Depends(get_db)):
     weights=payload.get("weights"); thresholds=payload.get("thresholds")
     changed_by=str(payload.get("operator_name") or "Unspecified operator")
@@ -552,11 +590,13 @@ def update_priority_config(payload:dict,db:Session=Depends(get_db)):
     db.commit(); return get_priority_config(db)
 
 @app.get("/api/rules")
+# Lists the configurable rules that generate resource recommendations.
 def list_rules(db:Session=Depends(get_db)):
     return [{"id":r.id,"name":r.name,"condition":r.condition,"resource_category":r.resource_category,
       "quantity":r.quantity,"reason":r.reason,"enabled":r.enabled} for r in db.query(models.RecommendationRule).all()]
 
 @app.put("/api/rules/{rule_id}")
+# Updates a recommendation rule and rejects invalid quantities or duplicate names.
 def update_rule(rule_id:int,payload:dict,db:Session=Depends(get_db)):
     r=db.get(models.RecommendationRule,rule_id)
     if not r: raise HTTPException(404,"Rule not found")
@@ -573,12 +613,14 @@ def update_rule(rule_id:int,payload:dict,db:Session=Depends(get_db)):
         db.rollback(); raise HTTPException(409,"Rule name already exists.")
 
 @app.get("/api/analytics")
+# Serves the prepared historical analytics report or a clear pending status.
 def analytics():
     path=Path("reports/eda/analytics.json")
     if not path.exists(): return {"status":"pending","message":"Run ml/build_analytics.py after placing the CSV."}
     return json.loads(path.read_text())
 
 @app.get("/api/reports/incidents.csv")
+# Exports filtered operational incidents as a downloadable CSV file.
 def export_incidents(status:str|None=None,priority:str|None=None,severity:int|None=None,
                      date_from:str|None=None,date_to:str|None=None,db:Session=Depends(get_db)):
     rows=_filtered_incident_query(db,status,priority,severity,date_from,date_to).order_by(models.Incident.created_at.desc()).all()
@@ -588,6 +630,7 @@ def export_incidents(status:str|None=None,priority:str|None=None,severity:int|No
     return Response(buf.getvalue(),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=incident_report.csv"})
 
 @app.get("/api/reports/summary.pdf")
+# Creates a printable PDF summary from the currently filtered incidents.
 def export_summary_pdf(status:str|None=None,priority:str|None=None,severity:int|None=None,
                        date_from:str|None=None,date_to:str|None=None,db:Session=Depends(get_db)):
     from reportlab.lib.pagesizes import A4
@@ -605,6 +648,7 @@ def export_summary_pdf(status:str|None=None,priority:str|None=None,severity:int|
 
 
 @app.post("/api/predict")
+# Predicts reported traffic-impact severity without saving a new incident.
 def predict_severity(payload:dict):
     """Return the reported-impact severity prediction without creating an incident record."""
     result=inference.assess(payload)
@@ -613,6 +657,7 @@ def predict_severity(payload:dict):
             "warnings":result["warnings"],"interpretation":"Predicted reported traffic-impact severity; not injury/fatality severity."}
 
 @app.post("/api/cluster")
+# Assigns a historical cluster when the input is within the model's supported range.
 def assign_cluster(payload:dict):
     """Return a supported historical cluster or an explicit out-of-distribution result."""
     result=inference.assess(payload)
@@ -623,6 +668,7 @@ def assign_cluster(payload:dict):
             "historical_profile_score":result["historical_profile_score"],"distance":result["cluster_distance"]}
 
 @app.post("/api/priority-score")
+# Calculates a priority score from supplied components and current saved configuration.
 def score_priority(payload:dict,db:Session=Depends(get_db)):
     components=payload.get("components",{})
     result=calculate_priority(components,_config(db,"weights",DEFAULT_WEIGHTS),
@@ -630,6 +676,7 @@ def score_priority(payload:dict,db:Session=Depends(get_db)):
     return result
 
 @app.get("/api/maps/historical")
+# Returns historical grid hotspots prepared from the model dataset.
 def historical_map():
     path=Path("reports/eda/analytics.json")
     if not path.exists(): raise HTTPException(503,"Run ml/build_analytics.py to create historical hotspot data.")
@@ -637,6 +684,7 @@ def historical_map():
     return {"grid_size_degrees":data.get("grid_size_degrees"),"hotspots":data.get("hotspots",[])}
 
 @app.get("/api/maps/incidents")
+# Returns coordinates and status fields for incidents that have map locations.
 def incident_map(db:Session=Depends(get_db)):
     rows=db.query(models.Incident).filter(models.Incident.latitude.isnot(None),
       models.Incident.longitude.isnot(None)).all()
@@ -645,6 +693,7 @@ def incident_map(db:Session=Depends(get_db)):
       for x in rows]
 
 @app.get("/api/maps/resources")
+# Returns map-ready details for resources with configured depot coordinates.
 def resource_map(db:Session=Depends(get_db)):
     rows=db.query(models.Resource).filter(models.Resource.latitude.isnot(None),
       models.Resource.longitude.isnot(None)).all()
@@ -653,6 +702,7 @@ def resource_map(db:Session=Depends(get_db)):
       "operational_status":x.operational_status} for x in rows]
 
 @app.get("/api/interventions")
+# Lists intervention records with their related incident codes.
 def list_interventions(db:Session=Depends(get_db)):
     return [{"id":x.id,"incident_id":x.incident_id,"incident_code":x.incident.incident_code,
       "allocation_id":x.allocation_id,"type":x.intervention_type,"notes":x.notes,
@@ -660,6 +710,7 @@ def list_interventions(db:Session=Depends(get_db)):
       for x in db.query(models.Intervention).order_by(models.Intervention.created_at.desc()).all()]
 
 @app.get("/api/status-history")
+# Lists the audit trail of incident status transitions.
 def list_status_history(db:Session=Depends(get_db)):
     return [{"id":x.id,"incident_id":x.incident_id,"incident_code":x.incident.incident_code,
       "from_status":x.from_status,"to_status":x.to_status,"note":x.note,
@@ -667,6 +718,7 @@ def list_status_history(db:Session=Depends(get_db)):
       for x in db.query(models.IncidentStatusHistory).order_by(models.IncidentStatusHistory.created_at.desc()).all()]
 
 @app.get("/api/history")
+# Returns paginated audit history, optionally limited to one entity type.
 def list_change_history(limit:int=200,offset:int=0,entity_type:str|None=None,db:Session=Depends(get_db)):
     q=db.query(models.History)
     if entity_type: q=q.filter_by(entity_type=entity_type)
@@ -678,6 +730,7 @@ def list_change_history(limit:int=200,offset:int=0,entity_type:str|None=None,db:
 
 
 @app.get("/api/model-results")
+# Serves saved supervised-model metrics and comparison rows for the model page.
 def model_results():
     import pandas as pd
     base=Path("reports/modeling")
@@ -688,6 +741,7 @@ def model_results():
             "comparison":pd.read_csv(comparison).replace({float("nan"):None}).to_dict(orient="records")}
 
 @app.get("/api/clustering-results")
+# Serves saved cluster comparison metrics and profile summaries.
 def clustering_results():
     path=Path("reports/clustering/clustering_comparison.json")
     model_path=Path("models/clustering/cluster_assignment.joblib")
@@ -701,6 +755,7 @@ def clustering_results():
 
 
 @app.post("/api/rules",status_code=201)
+# Creates a validated recommendation rule and records the new rule in the audit log.
 def create_rule(payload:dict,db:Session=Depends(get_db)):
     required=["name","condition","resource_category","quantity","reason"]
     if any(k not in payload for k in required): raise HTTPException(422,"Rule fields missing.")
@@ -717,6 +772,7 @@ def create_rule(payload:dict,db:Session=Depends(get_db)):
     except IntegrityError: db.rollback(); raise HTTPException(409,"Rule name already exists.")
 
 @app.delete("/api/rules/{rule_id}")
+# Deletes a recommendation rule and preserves its fields in the audit log.
 def delete_rule(rule_id:int,db:Session=Depends(get_db)):
     item=db.get(models.RecommendationRule,rule_id)
     if not item: raise HTTPException(404,"Rule not found")
@@ -727,41 +783,50 @@ def delete_rule(rule_id:int,db:Session=Depends(get_db)):
 
 
 @app.get("/api/priority-config/history")
+# Lists historical changes to priority weights and thresholds.
 def priority_config_history(db:Session=Depends(get_db)):
     return [{"id":x.id,"config_key":x.config_key,"old_value":x.old_value,"new_value":x.new_value,
       "changed_by":x.changed_by,"changed_at":x.changed_at.isoformat()}
       for x in db.query(models.PriorityConfigHistory).order_by(models.PriorityConfigHistory.changed_at.desc()).all()]
 
 
+# Delivers an existing generated report or returns a clear error if it is absent.
 def _report_download(relative_path,filename,media_type):
     path=Path(relative_path)
     if not path.exists(): raise HTTPException(404,"Report artefact is not available; run the corresponding ML script.")
     return FileResponse(path,media_type=media_type,filename=filename)
 
 @app.get("/api/reports/dataset-audit.json")
+# Downloads the saved audit summary for the source dataset.
 def download_dataset_audit():
     return _report_download("reports/eda/dataset_audit.json","dataset_audit.json","application/json")
 
 @app.get("/api/reports/final-model-metrics.json")
+# Downloads evaluation metrics for the selected final severity model.
 def download_final_model_metrics():
     return _report_download("reports/modeling/final_model_metrics.json","final_model_metrics.json","application/json")
 
 @app.get("/api/reports/model-evaluation.csv")
+# Downloads the supervised model comparison table.
 def download_model_comparison():
     return _report_download("reports/modeling/supervised_model_comparison.csv","supervised_model_comparison.csv","text/csv")
 
 @app.get("/api/reports/clustering-comparison.csv")
+# Downloads metrics used to compare clustering algorithms.
 def download_clustering_comparison():
     return _report_download("reports/clustering/clustering_comparison.csv","clustering_comparison.csv","text/csv")
 
 @app.get("/api/reports/cluster-profiles.csv")
+# Downloads descriptive profiles for the fitted clusters.
 def download_cluster_profiles():
     return _report_download("reports/clustering/kmeans_cluster_profiles.csv","kmeans_cluster_profiles.csv","text/csv")
 
 @app.get("/api/reports/shap-importance.csv")
+# Downloads global feature-importance values from the SHAP analysis.
 def download_shap_importance():
     return _report_download("reports/modeling/shap_global_importance.csv","shap_global_importance.csv","text/csv")
 
 @app.get("/api/reports/temporal-validation.json")
+# Downloads saved temporal validation results for the supervised model.
 def download_temporal_validation():
     return _report_download("reports/modeling/temporal_validation.json","temporal_validation.json","application/json")

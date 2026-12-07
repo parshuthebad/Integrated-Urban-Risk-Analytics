@@ -1,3 +1,4 @@
+"""Regression tests for API validation, CRUD, audit history, and allocation workflows."""
 from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +7,7 @@ import backend.main as appmod
 
 @pytest.fixture()
 def client(monkeypatch):
+    """Create an isolated API client with inference disabled for workflow tests."""
     Base.metadata.drop_all(bind=engine)
     # Deterministic no-artifact test: verify operational workflow independently of model training.
     monkeypatch.setattr(appmod.inference,"assess",lambda inputs:{
@@ -16,6 +18,7 @@ def client(monkeypatch):
     Base.metadata.drop_all(bind=engine)
 
 def incident_payload(**extra):
+    """Return a valid synthetic incident request with optional field overrides."""
     data={"report_time":datetime(2026,1,1,12).isoformat(),"operator_name":"Test Operator",
       "description":"Synthetic test incident","latitude":34.0,"longitude":-118.0,
       "state":"CA","city":"Test City","traffic_disruption_score":80,
@@ -24,12 +27,17 @@ def incident_payload(**extra):
     data.update(extra); return data
 
 def test_health_and_seeded_inventory(client):
+    """Check API health and verify seeded inventory quantity invariants."""
+    head = client.head("/")
+    assert head.status_code == 200
+    assert head.content == b""
     assert client.get("/health").status_code==200
     resources=client.get("/api/resources").json()
     assert len(resources)==7
     assert all(r["available_quantity"]+r["allocated_quantity"]<=r["total_quantity"] for r in resources)
 
 def test_incident_crud_and_status(client):
+    """Exercise incident registration, retrieval, update, transition, and deletion."""
     r=client.post("/api/incidents",json=incident_payload())
     assert r.status_code==201,r.text
     item=r.json()["incident"]; iid=item["id"]
@@ -42,6 +50,7 @@ def test_incident_crud_and_status(client):
     assert client.delete(f"/api/incidents/{iid}").status_code==200
 
 def test_change_history_tracks_crud_operations(client):
+    """Verify audit records capture CRUD operations across core entities."""
     incident_response=client.post("/api/incidents",json=incident_payload())
     assert incident_response.status_code==201,incident_response.text
     incident=incident_response.json()["incident"]
@@ -82,6 +91,7 @@ def test_change_history_tracks_crud_operations(client):
       }
 
 def test_priority_missing_and_weight_config(client):
+    """Check missing score components and reject invalid priority thresholds."""
     r=client.post("/api/priority-score",json={"components":{"severity":None,"traffic_disruption":50}})
     assert r.status_code==200
     assert r.json()["score"]==50
@@ -92,6 +102,7 @@ def test_priority_missing_and_weight_config(client):
     assert bad.status_code==422
 
 def test_resource_integrity(client):
+    """Reject resource quantities that violate total inventory constraints."""
     bad=client.post("/api/resources",json={"resource_code":"BAD","name":"Bad","category":"DOT operational vehicles",
       "total_quantity":3,"available_quantity":3,"allocated_quantity":1})
     assert bad.status_code==422
@@ -102,6 +113,7 @@ def test_resource_integrity(client):
     assert client.put(f"/api/resources/{rid}",json={"available_quantity":5}).status_code==422
 
 def test_human_approval_allocation_and_release(client):
+    """Verify approval updates inventory and release restores it exactly once."""
     created=client.post("/api/incidents",json=incident_payload())
     iid=created.json()["incident"]["id"]
     recs=client.post(f"/api/incidents/{iid}/recommendations",json={})
@@ -123,6 +135,7 @@ def test_human_approval_allocation_and_release(client):
     assert any(x["action"]=="release" and x["entity_type"]=="allocation" for x in audit)
 
 def test_reject_recommendation_does_not_allocate(client):
+    """Ensure rejecting a proposal leaves resource inventory unchanged."""
     iid=client.post("/api/incidents",json=incident_payload()).json()["incident"]["id"]
     rec=client.post(f"/api/incidents/{iid}/recommendations",json={}).json()[0]
     before=client.get("/api/resources").json()
@@ -135,6 +148,7 @@ def test_reject_recommendation_does_not_allocate(client):
 
 
 def test_allocation_over_available_stock_rolls_back(client):
+    """Ensure an oversized approval is rejected without partial inventory changes."""
     iid=client.post("/api/incidents",json=incident_payload()).json()["incident"]["id"]
     rec=client.post(f"/api/incidents/{iid}/recommendations",json={}).json()[0]
     before=client.get("/api/resources").json()
@@ -148,6 +162,7 @@ def test_allocation_over_available_stock_rolls_back(client):
     assert resource_after["allocated_quantity"]==resource["allocated_quantity"]
 
 def test_invalid_status_transition_is_rejected(client):
+    """Reject a workflow transition that is not allowed from the current status."""
     iid=client.post("/api/incidents",json=incident_payload()).json()["incident"]["id"]
     response=client.post(f"/api/incidents/{iid}/status",json={
       "status":"Closed","operator_name":"Operator"})
@@ -155,6 +170,7 @@ def test_invalid_status_transition_is_rejected(client):
 
 
 def test_allocated_quantity_is_only_changed_by_allocation_workflow(client):
+    """Prevent direct edits to quantities managed by allocation transactions."""
     resource=client.get("/api/resources").json()[0]
     response=client.put(f"/api/resources/{resource['id']}",json={
       "allocated_quantity":resource["allocated_quantity"]+1})
@@ -162,11 +178,13 @@ def test_allocated_quantity_is_only_changed_by_allocation_workflow(client):
 
 
 def test_invalid_model_input_ranges_are_rejected(client):
+    """Reject out-of-range model features at the API request boundary."""
     bad=client.post("/api/incidents",json=incident_payload(model_inputs={"Start_Lat":120}))
     assert bad.status_code==422
 
 
 def test_priority_config_changes_are_audited(client):
+    """Confirm scoring configuration changes record old and new values and actor."""
     current=client.get("/api/priority-config").json()
     response=client.put("/api/priority-config",json={
       "operator_name":"Config Test Operator","weights":current["weights"],
@@ -179,6 +197,7 @@ def test_priority_config_changes_are_audited(client):
 
 
 def test_incident_date_status_priority_filters_and_exports(client):
+    """Check incident filters and the CSV and PDF export endpoints."""
     created=client.post("/api/incidents",json=incident_payload()).json()["incident"]
     params={"status":"Reported","date_from":"2026-01-01","date_to":"2026-12-31"}
     rows=client.get("/api/incidents",params=params).json()
