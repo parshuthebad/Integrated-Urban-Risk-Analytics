@@ -15,8 +15,26 @@ const fmt=n=>n==null?"—":Number(n).toLocaleString();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Updates the shared API status indicator shown in the dashboard header.
 function setApiStatus(state){const pill=document.querySelector(".system-status");const label=$("api-status-text");if(!pill||!label)return;pill.dataset.state=state;label.textContent={checking:"Checking API",connected:"API connected",disconnected:"API unavailable"}[state]}
-// Makes JSON requests, updates connection state, and surfaces HTTP or network failures.
-async function api(path,opts={}){setApiStatus("checking");let r;try{r=await fetch(API+path,{headers:{"Content-Type":"application/json"},...opts})}catch(error){setApiStatus("disconnected");throw error}setApiStatus("connected");let data;try{data=await r.json()}catch{data=await r.text()}if(!r.ok)throw new Error(data.detail||data.message||r.statusText);return data}
+// Makes JSON requests and reads each response body once, including plain-text API errors.
+async function api(path,opts={}){
+ setApiStatus("checking");
+ let response;
+ try{response=await fetch(API+path,{headers:{"Content-Type":"application/json"},...opts})}
+ catch(error){setApiStatus("disconnected");throw error}
+ setApiStatus("connected");
+ const body=await response.text();
+ let data=null;
+ if(body){
+  try{data=JSON.parse(body)}
+  catch{data={message:body}}
+ }
+ if(!response.ok){
+  const detail=data&&typeof data==="object"?(data.detail??data.message):null;
+  const message=typeof detail==="string"?detail:detail?JSON.stringify(detail):`${response.status} ${response.statusText}`;
+  throw new Error(message)
+ }
+ return data
+}
 // Resolves either an incident code or numeric database ID into the API's incident ID.
 async function resolveIncidentReference(value){
  const reference=String(value||"").trim();

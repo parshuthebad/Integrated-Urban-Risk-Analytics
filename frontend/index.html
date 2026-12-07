@@ -2,10 +2,14 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Sets responsive viewport behavior, browser title, CDN connection hint, and local dashboard styles. -->
+<!-- Declares UTF-8 content and responsive sizing so the dashboard renders correctly on desktop and mobile. -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>State DOT | TMC Urban Risk Analytics</title>
+<!-- Allows the browser to establish the connection used by the on-demand Plotly charts. -->
 <link rel="preconnect" href="https://cdn.plot.ly" crossorigin>
+<!-- Provides a local icon so browsers do not request a missing default favicon. -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- This relative stylesheet path works locally and on a static-site deployment. -->
 <link rel="stylesheet" href="css/style.css?v=live-austin-20261207">
 </head>
 <body>
@@ -47,6 +51,7 @@
   <div class="nav-panel-head"><span>Explore sections</span></div>
   <!-- Navigation buttons select pages; each data-target must match a page section ID below. -->
   <nav id="navigation" aria-label="Primary navigation">
+    <!-- Operations sections contain the current incident and human-reviewed decision workflow. -->
     <div class="nav-section">
       <div class="nav-label">OPERATIONS</div>
       <button class="nav-link active" data-target="overview"><svg class="nav-icon" aria-hidden="true"><use href="#icon-overview"></use></svg><span>Executive Overview</span></button>
@@ -54,6 +59,7 @@
       <button class="nav-link" data-target="assessment"><svg class="nav-icon" aria-hidden="true"><use href="#icon-assessment"></use></svg><span>Incident Assessment</span></button>
       <button class="nav-link" data-target="priority"><svg class="nav-icon" aria-hidden="true"><use href="#icon-priority"></use></svg><span>Priority Scoring</span></button>
     </div>
+    <!-- Analytics use historical records or explicit model inputs, not the live public feed. -->
     <div class="nav-section">
       <div class="nav-label">ANALYTICS</div>
       <button class="nav-link" data-target="historical"><svg class="nav-icon" aria-hidden="true"><use href="#icon-history"></use></svg><span>Historical Analytics</span></button>
@@ -62,12 +68,14 @@
       <button class="nav-link" data-target="cluster-compare"><svg class="nav-icon" aria-hidden="true"><use href="#icon-comparison"></use></svg><span>Clustering Comparison</span></button>
       <button class="nav-link" data-target="geography"><svg class="nav-icon" aria-hidden="true"><use href="#icon-map"></use></svg><span>Geographic Risk & Maps</span></button>
     </div>
+    <!-- Resource controls operate on demo inventory until verified DOT data is configured. -->
     <div class="nav-section">
       <div class="nav-label">RESOURCE MANAGEMENT</div>
       <button class="nav-link" data-target="inventory"><svg class="nav-icon" aria-hidden="true"><use href="#icon-inventory"></use></svg><span>DOT Inventory</span></button>
       <button class="nav-link" data-target="recommendations"><svg class="nav-icon" aria-hidden="true"><use href="#icon-recommendations"></use></svg><span>Recommendations & Allocation</span></button>
       <button class="nav-link" data-target="interventions"><svg class="nav-icon" aria-hidden="true"><use href="#icon-intervention"></use></svg><span>Intervention History</span></button>
     </div>
+    <!-- Reporting contains model results, exports, and the application audit trail. -->
     <div class="nav-section">
       <div class="nav-label">REPORTING</div>
       <button class="nav-link" data-target="models"><svg class="nav-icon" aria-hidden="true"><use href="#icon-model"></use></svg><span>Model Evaluation</span></button>
@@ -113,7 +121,7 @@
     <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-inventory"></use></svg>RESOURCES AVAILABLE</span><strong id="k-available">0</strong><small>Inventory units</small></article>
     <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-allocation"></use></svg>RESOURCES ALLOCATED</span><strong id="k-allocated">0</strong><small>Active allocations</small></article>
   </div>
-  <!-- Chart containers are populated from dashboard API aggregates by dashboard.js. -->
+  <!-- Chart and table IDs are populated asynchronously from dashboard API aggregates. -->
   <div class="two-col"><article class="panel"><h3>Historical severity distribution</h3><div id="overview-severity" class="chart"></div></article><article class="panel"><h3>Current incident status</h3><div id="overview-status" class="chart"></div></article></div>
   <div class="two-col"><article class="panel"><h3>Historical accidents by year</h3><div id="overview-years" class="chart"></div></article><article class="panel"><h3>Current priority distribution</h3><div id="overview-priority" class="chart"></div></article></div>
   <article class="panel"><div class="panel-head"><h3>Recent incidents</h3><button class="btn small" data-goto="incidents">Open incident register</button></div><div id="recent-incidents" class="table-wrap"></div></article>
@@ -124,6 +132,7 @@
   <div class="section-intro"><div><h2>Incident registration and management</h2><p>Enter a newly reported incident. Model features are kept separate from operator observations.</p></div></div>
   <article class="panel">
     <h3>Register new incident</h3>
+    <!-- Required fields describe the operator report; optional fields are model/context inputs. -->
     <form id="incident-form" class="form-grid">
       <label>Report date/time *<input id="i-time" type="datetime-local" required></label>
       <label>Operator name *<input id="i-operator" required placeholder="TMC operator"></label>
@@ -152,6 +161,7 @@
       <div class="form-actions"><button class="btn primary" type="submit">Register and assess incident</button><span class="muted">Assessment depends on available trained model artifacts.</span></div>
     </form>
   </article>
+  <!-- The register and filters are rendered from API records; dashboard.js attaches row actions here. -->
   <article class="panel"><div class="panel-head"><h3>Incident register</h3><div class="filters"><input id="incident-search" placeholder="Search code, city, description"><input id="incident-date-from" type="date" title="From date"><input id="incident-date-to" type="date" title="To date"><select id="incident-status-filter"><option value="">All statuses</option><option>Reported</option><option>Under Assessment</option><option>Awaiting Approval</option><option>Resources Allocated</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select><select id="incident-severity-filter"><option value="">All severities</option><option value="1">Severity 1</option><option value="2">Severity 2</option><option value="3">Severity 3</option><option value="4">Severity 4</option></select><select id="incident-priority-filter"><option value="">All priorities</option><option>Critical Priority</option><option>High Priority</option><option>Medium Priority</option><option>Low Priority</option></select><select id="incident-sort"><option value="created_at:desc">Newest first</option><option value="created_at:asc">Oldest first</option><option value="priority_score:desc">Highest priority</option><option value="predicted_severity:desc">Highest predicted severity</option><option value="report_time:asc">Report time ascending</option><option value="status:asc">Status A–Z</option></select><button class="btn small" id="filter-incidents">Filter</button></div></div><div id="incident-table" class="table-wrap"></div></article>
 </section>
 
@@ -174,7 +184,9 @@
     <!-- JavaScript fills this shared road-feature group and renders the prediction response below. -->
     <div id="p-road-context" class="road-context"></div>
     <div class="form-actions"><button class="btn primary">Predict severity</button></div>
-  </form><div id="prediction-result" class="result-box hidden"></div></article>
+  </form>
+  <!-- Prediction output appears here only after a successful API response. -->
+  <div id="prediction-result" class="result-box hidden"></div></article>
 </section>
 
 <!-- Shows historical clusters and assigns a new input profile without creating an incident record. -->
@@ -187,7 +199,9 @@
     <!-- Shared road-feature fields are created by dashboard.js; cluster feedback is rendered below. -->
     <div id="c-road-context" class="road-context"></div>
     <div class="form-actions"><button class="btn primary">Assign historical profile</button></div>
-  </form><div id="cluster-result" class="result-box hidden"></div></article>
+  </form>
+  <!-- Cluster feedback stays separate from incident records and appears after submission. -->
+  <div id="cluster-result" class="result-box hidden"></div></article>
 </section>
 
 <!-- Compares saved clustering algorithms and their evaluation metrics. -->
@@ -267,7 +281,10 @@
 <section class="page" id="recommendations">
   <div class="section-intro"><div><h2>Resource recommendations and allocation</h2><p>Recommendations are advisory. Approval by a human operator is required before inventory changes.</p></div></div>
   <article class="panel"><h3>Generate recommendations for incident</h3><p class="muted">Use the TMC code shown after registering an incident or a numeric record ID. Standalone severity predictions do not create incident records.</p><form id="recommend-form" class="inline-form"><label>Incident code or record ID<input id="recommend-incident-id" type="text" required placeholder="Paste an incident code, e.g. TMC-20261207-A1B2C3"></label><button class="btn primary">Generate recommendations</button></form></article>
-  <article class="panel"><div id="recommendation-table" class="table-wrap"></div></article>\n  <article class="panel"><h3>Add configurable recommendation rule</h3><form id="rule-form" class="form-grid compact">
+  <!-- Recommendation rows include human approve/reject controls populated from the API. -->
+  <article class="panel"><div id="recommendation-table" class="table-wrap"></div></article>
+  <!-- Rules create advisory recommendations; saving a rule does not allocate inventory. -->
+  <article class="panel"><h3>Add configurable recommendation rule</h3><form id="rule-form" class="form-grid compact">
     <label>Rule name<input id="rule-name" required></label><label>Resource category<select id="rule-category"><option>Traffic management personnel</option><option>Road inspection teams</option><option>Road maintenance crews</option><option>DOT operational vehicles</option><option>Road clearance and maintenance equipment</option><option>Temporary traffic control equipment</option><option>Traffic diversion equipment and signage</option></select></label><label>Quantity<input id="rule-qty" type="number" min="1" value="1"></label>
     <label>Minimum predicted severity<select id="rule-severity"><option value="">No condition</option><option value="2">2 or higher</option><option value="3">3 or higher</option><option value="4">4 only</option></select></label>
     <label>Minimum disruption score<input id="rule-disruption" type="number" min="0" max="100"></label><label>Road obstruction<select id="rule-obstruction"><option value="">Any / unknown</option><option value="true">Yes</option><option value="false">No</option></select></label>
@@ -303,6 +320,7 @@
     <label>Incident status<select id="report-status-filter"><option value="">All</option><option>Reported</option><option>Under Assessment</option><option>Awaiting Approval</option><option>Resources Allocated</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select></label>
     <div class="form-actions"><button class="btn primary">Apply filters to exports</button><button class="btn secondary" type="reset">Clear</button></div>
   </form><div class="export-list"><a class="btn primary" id="export-csv" href="http://127.0.0.1:8000/api/reports/incidents.csv">Download filtered incident CSV</a><a class="btn secondary" id="export-pdf" href="http://127.0.0.1:8000/api/reports/summary.pdf">Download filtered incident PDF</a></div></article>
+  <!-- The API loader creates report links against the configured backend URL. -->
   <article class="panel"><h3>Research artefacts</h3><p>Dataset audit, model comparison, clustering comparison and explainability files are saved under the project's <code>reports/</code> directory. Their presence depends on completed experiments.</p><div id="report-status"></div></article>
 </section>
 
@@ -341,7 +359,7 @@
       <nav class="footer-resource-links" aria-label="Project resources">
         <a href="https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents/metadata" target="_blank" rel="noopener">Kaggle</a>
         <a id="footer-api-link" href="/docs" target="_blank" rel="noopener">API Docs</a>
-        <a id="footer-github-link" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+        <a id="footer-github-link" href="https://github.com/parshuthebad/Integrated-Urban-Risk-Analytics" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </section>
   </div>
@@ -355,6 +373,6 @@
     <form id="crud-modal-form"></form>
   </div>
 </div>
-<!-- Loads API configuration before the dashboard behavior that consumes it. -->
-<script src="js/config.js"></script><script src="js/dashboard.js?v=fast-dashboard-20261207"></script>
+<!-- Load API configuration first; dashboard.js reads it before wiring forms, navigation, and data loaders. -->
+<script src="js/config.js"></script><script src="js/dashboard.js?v=api-body-fix-20261207"></script>
 </body></html>
