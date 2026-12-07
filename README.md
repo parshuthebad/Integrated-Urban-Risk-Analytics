@@ -427,7 +427,7 @@ Use a paid MySQL 8+ managed database if you need predictable availability, backu
 
 ### Deployment steps
 
-1. Push the project repository to a Git provider. The original CSV is excluded; trained model artifacts are small enough to package with the application.
+1. Push the project repository to a Git provider. The original CSV is excluded; the two required trained model artifacts are included in Git. `.python-version` pins Render builds to Python 3.13.5, which is compatible with the project's pinned SHAP dependencies.
 2. Create the MySQL database and run `database/schema.sql`. Optionally run `database/seed.sql`.
 3. Create a Python web service with build command `pip install -r requirements.txt` and start command:
 

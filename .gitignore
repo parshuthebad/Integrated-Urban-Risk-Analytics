@@ -9,6 +9,8 @@ data/raw/*.csv
 data/processed/*
 !data/processed/.gitkeep
 models/**/*.joblib
+!models/supervised/severity_pipeline.joblib
+!models/clustering/cluster_assignment.joblib
 reports/**/*.png
 reports/**/*.csv
 reports/**/*.json
