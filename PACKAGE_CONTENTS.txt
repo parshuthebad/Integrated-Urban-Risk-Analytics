@@ -1,0 +1,11 @@
+Integrated Urban Risk Analytics and Resource Prioritization System
+Package manifest
+
+Included: application source, ML scripts, trained model artifacts, SQL schema/seed, evaluation outputs, documentation, diagrams, editable report, PDF report, PPTX, tests, README, requirements, environment example and startup scripts.
+
+Excluded intentionally: original uploaded CSV, generated row-level processed feature data, virtual environments, caches, local database files and secrets.
+
+Dataset required at runtime: data/raw/US_Accidents_March23_sampled_500k.csv
+See README.md for download and setup instructions.
+
+Build-time test result: 15 passed using SQLite. Live MySQL, browser acceptance and cloud deployment remain unverified; see docs/TESTING.md.

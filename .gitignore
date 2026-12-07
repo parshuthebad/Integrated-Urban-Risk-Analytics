@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+data/raw/*.csv
+data/processed/*
+!data/processed/.gitkeep
+models/**/*.joblib
+reports/**/*.png
+reports/**/*.csv
+reports/**/*.json
+!reports/eda/dataset_audit.json

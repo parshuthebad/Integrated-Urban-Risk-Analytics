@@ -1,0 +1,87 @@
+erDiagram
+  INCIDENTS ||--o{ INCIDENT_ASSESSMENTS : has
+  INCIDENTS ||--o{ RECOMMENDATIONS : receives
+  RESOURCES ||--o{ RECOMMENDATIONS : suggested
+  INCIDENTS ||--o{ ALLOCATIONS : has
+  RESOURCES ||--o{ ALLOCATIONS : assigned
+  RECOMMENDATIONS ||--o| ALLOCATIONS : approved_as
+  INCIDENTS ||--o{ INTERVENTIONS : records
+  ALLOCATIONS ||--o{ INTERVENTIONS : relates_to
+  INCIDENTS ||--o{ INCIDENT_STATUS_HISTORY : tracks
+  PRIORITY_CONFIG {
+    int id PK
+    string config_key UK
+    json config_value
+  }
+  PRIORITY_CONFIG_HISTORY {
+    int id PK
+    string config_key
+    json old_value
+    json new_value
+    string changed_by
+    datetime changed_at
+  }
+  RECOMMENDATION_RULES {
+    int id PK
+    string name UK
+    json condition
+    string resource_category
+    int quantity
+    boolean enabled
+  }
+  INCIDENTS {
+    int id PK
+    string incident_code UK
+    datetime report_time
+    string status
+    float latitude
+    float longitude
+    int predicted_severity
+    json severity_probabilities
+    int cluster_id
+    float priority_score
+    string priority_level
+  }
+  INCIDENT_ASSESSMENTS {
+    int id PK
+    int incident_id FK
+    int predicted_severity
+    json probabilities
+    json components
+  }
+  RESOURCES {
+    int id PK
+    string resource_code UK
+    string category
+    int total_quantity
+    int available_quantity
+    int allocated_quantity
+  }
+  RECOMMENDATIONS {
+    int id PK
+    int incident_id FK
+    int resource_id FK
+    int quantity
+    string status
+  }
+  ALLOCATIONS {
+    int id PK
+    int recommendation_id FK
+    int incident_id FK
+    int resource_id FK
+    int quantity
+    string status
+  }
+  INTERVENTIONS {
+    int id PK
+    int incident_id FK
+    int allocation_id FK
+    string intervention_type
+    string notes
+  }
+  INCIDENT_STATUS_HISTORY {
+    int id PK
+    int incident_id FK
+    string from_status
+    string to_status
+  }

@@ -1,0 +1,14 @@
+flowchart LR
+  TMC[ TMC Operator ]
+  SUP[ Authorized DOT Supervisor ]
+  INV[ DOT Inventory Manager ]
+  TMC --> REG((Register incident))
+  TMC --> VIEW((View incident assessment))
+  TMC --> INT((Record intervention))
+  TMC --> STAT((Update incident status))
+  SUP --> REVIEW((Review recommendation))
+  SUP --> APPROVE((Approve / reject allocation))
+  SUP --> RELEASE((Release allocated resource))
+  INV --> CRUD((Manage DOT resource inventory))
+  INV --> RULE((Configure recommendation rules))
+  TMC --> REPORT((Export reports))

@@ -1,0 +1,360 @@
+<!-- Declares an English-language HTML document for the dashboard. -->
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Sets responsive viewport behavior, browser title, CDN connection hint, and local dashboard styles. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>State DOT | TMC Urban Risk Analytics</title>
+<link rel="preconnect" href="https://cdn.plot.ly" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=live-austin-20261207">
+</head>
+<body>
+<!-- Reusable inline SVG symbols referenced by the sidebar, headings, and footer. -->
+<svg class="symbol-library" aria-hidden="true" focusable="false">
+  <symbol id="icon-brand-road" viewBox="0 0 48 48"><path d="M24 5 39 12v12c0 9-5.8 15.3-15 19-9.2-3.7-15-10-15-19V12L24 5Z"/><path d="m18 14-4 19m16-19 4 19M24 14v4m0 4v4m0 4v4"/></symbol>
+  <symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="icon-incident" viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></symbol>
+  <symbol id="icon-assessment" viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9z"/><path d="m8 14 2.5 2.5L16 11"/></symbol>
+  <symbol id="icon-priority" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="icon-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4 5v4h4"/></symbol>
+  <symbol id="icon-prediction" viewBox="0 0 24 24"><path d="m3 17 5-5 4 3 8-9"/><path d="M15 6h5v5M5 21h16"/></symbol>
+  <symbol id="icon-clusters" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="m8 8 3 7m5-7-3 7m-5-8 8-1"/></symbol>
+  <symbol id="icon-comparison" viewBox="0 0 24 24"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8M2 20h20"/></symbol>
+  <symbol id="icon-map" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="icon-inventory" viewBox="0 0 24 24"><path d="M3 7h12v11H3zM15 11h4l3 4v3h-7"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></symbol>
+  <symbol id="icon-recommendations" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h3a4 4 0 0 0 4-4v-4a4 4 0 0 1 4-4m-3 0h4v4"/></symbol>
+  <symbol id="icon-intervention" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="icon-model" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m6 15 4-4 3 2 6-7"/><path d="M16 6h3v3"/></symbol>
+  <symbol id="icon-report" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></symbol>
+  <symbol id="icon-allocation" viewBox="0 0 24 24"><path d="M4 7h10v13H4zM14 12h6v8h-6M7 4h10v4"/><path d="m9 13 2 2 4-5"/></symbol>
+  <symbol id="icon-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8m2 3a5 5 0 0 1 3 4.7V20"/></symbol>
+  <symbol id="icon-responsible" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+  <symbol id="icon-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+</svg>
+<!-- Wraps the persistent navigation and the currently selected dashboard page. -->
+<div class="app-shell" id="app-shell">
+<aside class="sidebar" id="sidebar">
+  <!-- Product identity and mobile-only close control for the sidebar drawer. -->
+  <div class="sidebar-identity">
+    <span class="sidebar-logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" focusable="false"><use href="#icon-brand-road"></use></svg>
+    </span>
+    <span class="sidebar-identity-copy"><strong>US Traffic Management</strong><small>Transportation Management Center</small></span>
+    <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation" aria-controls="sidebar" aria-expanded="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="nav-panel-head"><span>Explore sections</span></div>
+  <!-- Navigation buttons select pages; each data-target must match a page section ID below. -->
+  <nav id="navigation" aria-label="Primary navigation">
+    <div class="nav-section">
+      <div class="nav-label">OPERATIONS</div>
+      <button class="nav-link active" data-target="overview"><svg class="nav-icon" aria-hidden="true"><use href="#icon-overview"></use></svg><span>Executive Overview</span></button>
+      <button class="nav-link" data-target="incidents"><svg class="nav-icon" aria-hidden="true"><use href="#icon-incident"></use></svg><span>Incident Management</span></button>
+      <button class="nav-link" data-target="assessment"><svg class="nav-icon" aria-hidden="true"><use href="#icon-assessment"></use></svg><span>Incident Assessment</span></button>
+      <button class="nav-link" data-target="priority"><svg class="nav-icon" aria-hidden="true"><use href="#icon-priority"></use></svg><span>Priority Scoring</span></button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">ANALYTICS</div>
+      <button class="nav-link" data-target="historical"><svg class="nav-icon" aria-hidden="true"><use href="#icon-history"></use></svg><span>Historical Analytics</span></button>
+      <button class="nav-link" data-target="prediction"><svg class="nav-icon" aria-hidden="true"><use href="#icon-prediction"></use></svg><span>Severity Prediction</span></button>
+      <button class="nav-link" data-target="clustering"><svg class="nav-icon" aria-hidden="true"><use href="#icon-clusters"></use></svg><span>Risk Profiling</span></button>
+      <button class="nav-link" data-target="cluster-compare"><svg class="nav-icon" aria-hidden="true"><use href="#icon-comparison"></use></svg><span>Clustering Comparison</span></button>
+      <button class="nav-link" data-target="geography"><svg class="nav-icon" aria-hidden="true"><use href="#icon-map"></use></svg><span>Geographic Risk & Maps</span></button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">RESOURCE MANAGEMENT</div>
+      <button class="nav-link" data-target="inventory"><svg class="nav-icon" aria-hidden="true"><use href="#icon-inventory"></use></svg><span>DOT Inventory</span></button>
+      <button class="nav-link" data-target="recommendations"><svg class="nav-icon" aria-hidden="true"><use href="#icon-recommendations"></use></svg><span>Recommendations & Allocation</span></button>
+      <button class="nav-link" data-target="interventions"><svg class="nav-icon" aria-hidden="true"><use href="#icon-intervention"></use></svg><span>Intervention History</span></button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">REPORTING</div>
+      <button class="nav-link" data-target="models"><svg class="nav-icon" aria-hidden="true"><use href="#icon-model"></use></svg><span>Model Evaluation</span></button>
+      <button class="nav-link" data-target="reports"><svg class="nav-icon" aria-hidden="true"><use href="#icon-report"></use></svg><span>Reports & Export</span></button>
+      <button class="nav-link" data-target="history"><svg class="nav-icon" aria-hidden="true"><use href="#icon-history"></use></svg><span>History</span></button>
+    </div>
+  </nav>
+  <div class="sidebar-foot">TRAFFIC DATA COVERAGE<br><small>Austin public feed · city coverage only</small></div>
+</aside>
+<!-- Dark backdrop closes the off-canvas sidebar on small screens. -->
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<main class="main">
+<!-- Sticky title, breadcrumb, API status, refresh action, and responsive navigation toggle. -->
+<header class="topbar" aria-label="Dashboard header">
+  <div class="topbar-heading">
+    <div class="eyebrow">STATE DEPARTMENT OF TRANSPORTATION · TRANSPORTATION MANAGEMENT CENTER</div>
+    <h1 id="page-title">Executive Overview</h1>
+    <p class="topbar-subtitle">Integrated Urban Risk Analytics and Resource Prioritization System</p>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#overview" id="breadcrumb-home">Home</a><span aria-hidden="true">/</span><span id="breadcrumb-current" aria-current="page">Executive Overview</span></nav>
+  </div>
+  <div class="top-actions">
+    <span class="system-status" data-state="checking" role="status" aria-live="polite"><span class="status-indicator" aria-hidden="true"></span><span id="api-status-text">Checking API</span></span>
+    <span class="decision-badge">Decision support · Human approval required</span>
+    <button class="btn secondary refresh-button" id="refresh-all" type="button" aria-busy="false">
+      <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2"/></svg>
+      <svg class="refresh-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+      <span>Refresh data</span>
+    </button>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open section navigation" aria-controls="sidebar" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<!-- Shared live-region target for success and error messages from dashboard.js. -->
+<div id="toast" class="toast" role="status"></div>
+
+<!-- Overview KPIs, historical/current charts, and a short list of recent TMC incidents. -->
+<section class="page active" id="overview">
+  <div class="section-intro"><div><h2>Operational overview</h2><p>Historical accident context and current manually registered TMC incidents.</p></div><span class="pill">DECISION SUPPORT · HUMAN APPROVAL REQUIRED</span></div>
+  <div class="kpi-grid">
+    <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-history"></use></svg>HISTORICAL ACCIDENTS</span><strong id="k-historical">—</strong><small>Uploaded sample</small></article>
+    <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-incident"></use></svg>REGISTERED INCIDENTS</span><strong id="k-registered">0</strong><small>Application records</small></article>
+    <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-assessment"></use></svg>OPEN INCIDENTS</span><strong id="k-open">0</strong><small>Not yet closed</small></article>
+    <article class="kpi alert"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-priority"></use></svg>CRITICAL PRIORITY</span><strong id="k-critical">0</strong><small>Requires operator review</small></article>
+    <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-inventory"></use></svg>RESOURCES AVAILABLE</span><strong id="k-available">0</strong><small>Inventory units</small></article>
+    <article class="kpi"><span><svg class="kpi-symbol" aria-hidden="true"><use href="#icon-allocation"></use></svg>RESOURCES ALLOCATED</span><strong id="k-allocated">0</strong><small>Active allocations</small></article>
+  </div>
+  <!-- Chart containers are populated from dashboard API aggregates by dashboard.js. -->
+  <div class="two-col"><article class="panel"><h3>Historical severity distribution</h3><div id="overview-severity" class="chart"></div></article><article class="panel"><h3>Current incident status</h3><div id="overview-status" class="chart"></div></article></div>
+  <div class="two-col"><article class="panel"><h3>Historical accidents by year</h3><div id="overview-years" class="chart"></div></article><article class="panel"><h3>Current priority distribution</h3><div id="overview-priority" class="chart"></div></article></div>
+  <article class="panel"><div class="panel-head"><h3>Recent incidents</h3><button class="btn small" data-goto="incidents">Open incident register</button></div><div id="recent-incidents" class="table-wrap"></div></article>
+</section>
+
+<!-- Manual incident entry and filterable register; form submission writes through the API. -->
+<section class="page" id="incidents">
+  <div class="section-intro"><div><h2>Incident registration and management</h2><p>Enter a newly reported incident. Model features are kept separate from operator observations.</p></div></div>
+  <article class="panel">
+    <h3>Register new incident</h3>
+    <form id="incident-form" class="form-grid">
+      <label>Report date/time *<input id="i-time" type="datetime-local" required></label>
+      <label>Operator name *<input id="i-operator" required placeholder="TMC operator"></label>
+      <label>Incident description<input id="i-description" placeholder="Operator-provided details"></label>
+      <label>Latitude<input id="i-lat" type="number" step="any" placeholder="e.g. 34.05"></label>
+      <label>Longitude<input id="i-lng" type="number" step="any" placeholder="-118.24"></label>
+      <label>State<input id="i-state" maxlength="2" placeholder="CA"></label>
+      <label>City<input id="i-city"></label><label>County<input id="i-county"></label>
+      <label>Traffic disruption (0=none, 100=severe)<input id="i-disruption" type="number" min="0" max="100"></label>
+      <label>Accessibility constraints (0=none, 100=severe)<input id="i-access" type="number" min="0" max="100"></label>
+      <label>Road obstruction reported<select id="i-obstruction"><option value="">Unknown</option><option value="false">No</option><option value="true">Yes</option></select></label>
+      <label>Weather hazard reported<select id="i-weather"><option value="">Unknown</option><option value="false">No</option><option value="true">Yes</option></select></label>
+      <div class="form-divider">MODEL INPUTS · DATASET-SUPPORTED FIELDS</div>
+      <label>Temperature °F<input id="i-temp" type="number" step="any"></label>
+      <label>Humidity %<input id="i-humidity" type="number" min="0" max="100" step="any"></label>
+      <label>Visibility miles<input id="i-visibility" type="number" min="0" step="any"></label>
+      <label>Wind speed mph<input id="i-wind" type="number" min="0" step="any"></label>
+      <label>Precipitation inches<input id="i-precip" type="number" min="0" step="any"></label>
+      <label>Wind chill °F<input id="i-chill" type="number" step="any"></label>
+      <label>Pressure inches<input id="i-pressure" type="number" step="any"></label>
+      <label>Weather condition<input id="i-condition" placeholder="Fair, Rain, Fog..."></label>
+      <label>Wind direction<input id="i-direction" placeholder="NW, Calm..."></label>
+      <label>Sunrise/sunset<select id="i-sun"><option value="">Unknown</option><option>Day</option><option>Night</option></select></label>
+      <!-- Road indicators are created here by JavaScript so they share one field definition. -->
+      <div id="i-road-context" class="road-context"></div>
+      <div class="form-actions"><button class="btn primary" type="submit">Register and assess incident</button><span class="muted">Assessment depends on available trained model artifacts.</span></div>
+    </form>
+  </article>
+  <article class="panel"><div class="panel-head"><h3>Incident register</h3><div class="filters"><input id="incident-search" placeholder="Search code, city, description"><input id="incident-date-from" type="date" title="From date"><input id="incident-date-to" type="date" title="To date"><select id="incident-status-filter"><option value="">All statuses</option><option>Reported</option><option>Under Assessment</option><option>Awaiting Approval</option><option>Resources Allocated</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select><select id="incident-severity-filter"><option value="">All severities</option><option value="1">Severity 1</option><option value="2">Severity 2</option><option value="3">Severity 3</option><option value="4">Severity 4</option></select><select id="incident-priority-filter"><option value="">All priorities</option><option>Critical Priority</option><option>High Priority</option><option>Medium Priority</option><option>Low Priority</option></select><select id="incident-sort"><option value="created_at:desc">Newest first</option><option value="created_at:asc">Oldest first</option><option value="priority_score:desc">Highest priority</option><option value="predicted_severity:desc">Highest predicted severity</option><option value="report_time:asc">Report time ascending</option><option value="status:asc">Status A–Z</option></select><button class="btn small" id="filter-incidents">Filter</button></div></div><div id="incident-table" class="table-wrap"></div></article>
+</section>
+
+<!-- Charts and counts summarize the uploaded historical sample, not current traffic conditions. -->
+<section class="page" id="historical">
+  <div class="section-intro"><div><h2>Historical accident analytics</h2><p>Aggregated analysis of the uploaded 500,000-record sample. These are historical records, not live conditions.</p></div></div>
+  <div class="two-col"><article class="panel"><h3>Accidents by year</h3><div id="hist-years" class="chart"></div></article><article class="panel"><h3>Accidents by hour</h3><div id="hist-hours" class="chart"></div></article></div>
+  <div class="two-col"><article class="panel"><h3>Top states by recorded accidents</h3><div id="hist-states" class="chart"></div></article><article class="panel"><h3>Most frequent weather conditions</h3><div id="hist-weather" class="chart"></div></article></div>
+  <article class="panel"><h3>Severity counts</h3><div id="hist-severity" class="chart"></div></article>
+</section>
+
+<!-- Sends entered weather, location, time, and road data to the severity prediction endpoint. -->
+<section class="page" id="prediction">
+  <div class="section-intro"><div><h2>Severity prediction</h2><p>Predict the dataset's reported traffic-impact severity. This is not a casualty or injury prediction.</p></div></div>
+  <article class="panel"><h3>Standalone model assessment</h3><form id="prediction-form" class="form-grid compact">
+    <label>Incident start time<input id="p-time" type="datetime-local" required></label><label>Latitude<input id="p-lat" type="number" step="any" required></label><label>Longitude<input id="p-lng" type="number" step="any" required></label>
+    <label>State<input id="p-state" maxlength="2"></label><label>Temperature °F<input id="p-temp" type="number" step="any"></label><label>Humidity %<input id="p-humidity" type="number" step="any"></label>
+    <label>Visibility miles<input id="p-visibility" type="number" step="any"></label><label>Wind speed mph<input id="p-wind" type="number" step="any"></label><label>Precipitation inches<input id="p-precip" type="number" step="any"></label>
+    <label>Weather condition<input id="p-condition"></label><label>Wind direction<input id="p-direction"></label><label>Sunrise/sunset<select id="p-sun"><option value="">Unknown</option><option>Day</option><option>Night</option></select></label><label>Wind chill °F<input id="p-chill" type="number" step="any"></label><label>Pressure inches<input id="p-pressure" type="number" step="any"></label>
+    <!-- JavaScript fills this shared road-feature group and renders the prediction response below. -->
+    <div id="p-road-context" class="road-context"></div>
+    <div class="form-actions"><button class="btn primary">Predict severity</button></div>
+  </form><div id="prediction-result" class="result-box hidden"></div></article>
+</section>
+
+<!-- Shows historical clusters and assigns a new input profile without creating an incident record. -->
+<section class="page" id="clustering">
+  <div class="section-intro"><div><h2>Historical risk profiling</h2><p>Clusters describe recurring patterns in geography, time, weather and road context. Severity is used only for post-hoc interpretation.</p></div></div>
+  <article class="panel"><h3>Cluster distribution</h3><div id="cluster-distribution" class="chart"></div><div id="cluster-profiles" class="table-wrap"></div></article>
+  <article class="panel"><h3>Assign a new incident to a historical profile</h3><form id="cluster-form" class="form-grid compact">
+    <label>Incident start time<input id="c-time" type="datetime-local" required></label><label>Latitude<input id="c-lat" type="number" step="any" required></label><label>Longitude<input id="c-lng" type="number" step="any" required></label><label>State<input id="c-state" maxlength="2"></label>
+    <label>Temperature °F<input id="c-temp" type="number" step="any"></label><label>Humidity %<input id="c-humidity" type="number" step="any"></label><label>Visibility miles<input id="c-visibility" type="number" step="any"></label><label>Wind speed mph<input id="c-wind" type="number" step="any"></label><label>Precipitation inches<input id="c-precip" type="number" step="any"></label><label>Weather condition<input id="c-condition"></label><label>Wind direction<input id="c-direction"></label><label>Wind chill °F<input id="c-chill" type="number" step="any"></label><label>Pressure inches<input id="c-pressure" type="number" step="any"></label><label>Sunrise/sunset<select id="c-sun"><option value="">Unknown</option><option>Day</option><option>Night</option></select></label>
+    <!-- Shared road-feature fields are created by dashboard.js; cluster feedback is rendered below. -->
+    <div id="c-road-context" class="road-context"></div>
+    <div class="form-actions"><button class="btn primary">Assign historical profile</button></div>
+  </form><div id="cluster-result" class="result-box hidden"></div></article>
+</section>
+
+<!-- Compares saved clustering algorithms and their evaluation metrics. -->
+<section class="page" id="cluster-compare">
+  <div class="section-intro"><div><h2>Clustering algorithm comparison</h2><p>Metrics use algorithm-specific sample sizes where computational complexity requires it. DBSCAN noise is excluded from cluster-only indices.</p></div></div>
+  <article class="panel"><div id="cluster-comparison-table" class="table-wrap"></div><div id="cluster-comparison-chart" class="chart"></div></article>
+</section>
+
+<!-- Separates the Austin public live feed from historical hotspots and TMC-managed locations. -->
+<section class="page" id="geography">
+  <div class="section-intro"><div><h2>Geographic operations and live traffic</h2><p>Separate live public reports from historical risk analysis and TMC-managed records.</p></div></div>
+  <article class="panel live-traffic-panel">
+    <!-- Live feed status, refresh control, timestamps, map, and incident table. -->
+    <div class="live-feed-header">
+      <div>
+        <h3>Live traffic incidents · Austin, Texas</h3>
+        <p class="muted">Austin-Travis County public safety incident feed · no API key required</p>
+      </div>
+      <div class="live-feed-actions">
+        <span class="live-feed-state" id="live-feed-state" data-state="checking" role="status" aria-live="polite">Waiting for feed</span>
+        <button class="btn secondary" id="refresh-live-traffic" type="button">Refresh live feed</button>
+      </div>
+    </div>
+    <div class="live-feed-metrics">
+      <div><strong id="live-incident-count">—</strong><span>Active reports</span></div>
+      <div><strong id="live-feed-checked">—</strong><span>Last successful fetch (local)</span></div>
+      <div><strong id="live-feed-updated">—</strong><span>Newest source report (local)</span></div>
+    </div>
+    <p class="live-feed-notice" id="live-feed-message">Connecting to the City of Austin public feed. This live layer covers Austin only and is not used to score or dispatch incidents.</p>
+    <div id="live-traffic-map" class="map live-traffic-map" role="application" aria-label="Map of active Austin traffic incidents"></div>
+    <h4 class="live-feed-list-title">Active reports</h4>
+    <div id="live-traffic-list" class="table-wrap" aria-live="polite"><div class="empty">Loading public traffic reports…</div></div>
+    <div class="live-feed-links" aria-label="Traffic information resources">
+      <span>Other live viewers:</span>
+      <a href="https://data.austintexas.gov/d/dx9v-zd7x" target="_blank" rel="noopener noreferrer">Austin data source</a>
+      <a href="https://www.google.com/maps/@30.2672,-97.7431,12z/data=!5m1!1e1" target="_blank" rel="noopener noreferrer">Google Maps traffic</a>
+      <a href="https://www.waze.com/live-map" target="_blank" rel="noopener noreferrer">Waze Live Map</a>
+      <a href="https://www.tripcheck.com/" target="_blank" rel="noopener noreferrer">Oregon TripCheck</a>
+      <a href="https://511ny.org/" target="_blank" rel="noopener noreferrer">New York 511</a>
+    </div>
+    <p class="muted live-feed-attribution">Source: City of Austin · dataset snapshot updates approximately every 5 minutes. Verify conditions with the relevant state or local DOT before operational decisions. This is not a nationwide feed.</p>
+  </article>
+  <article class="panel"><h3>Historical accident hotspots</h3><div id="historical-map" class="map"></div><small class="muted">Grid-cell concentration in the sampled historical dataset; not a prediction of future crashes.</small></article>
+  <div class="two-col"><article class="panel"><h3>Registered incident locations</h3><div id="incident-map" class="map half-map"></div></article><article class="panel"><h3>DOT resource locations</h3><div id="resource-map" class="map half-map"></div></article></div>
+</section>
+
+<!-- Combined view of existing incident predictions, profiles, observations, and priority results. -->
+<section class="page" id="assessment">
+  <div class="section-intro"><div><h2>Incident risk assessment</h2><p>View model prediction, historical profile, operator observations and priority assessment together.</p></div></div>
+  <article class="panel"><div id="assessment-table" class="table-wrap"></div></article>
+</section>
+
+<!-- Lets authorized operators update scoring weights and review transparent score components. -->
+<section class="page" id="priority">
+  <div class="section-intro"><div><h2>Resource priority scoring</h2><p>Normalized, weighted decision-support score. Missing criteria are excluded and remaining weights re-normalized.</p></div></div>
+  <article class="panel"><h3>Configured weights</h3><form id="priority-form" class="form-grid compact">
+    <label>Severity (%)<input id="w-severity" type="number" min="0" step="1"></label><label>Traffic disruption (%)<input id="w-disruption" type="number" min="0" step="1"></label><label>Geographical context (%)<input id="w-geo" type="number" min="0" step="1"></label><label>Historical profile (%)<input id="w-profile" type="number" min="0" step="1"></label><label>Weather/environment (%)<input id="w-weather" type="number" min="0" step="1"></label><label>Accessibility constraints (%)<input id="w-access" type="number" min="0" step="1"></label>
+    <label>Critical threshold<input id="t-critical" type="number" min="1" max="100"></label><label>High threshold<input id="t-high" type="number" min="1" max="99"></label><label>Medium threshold<input id="t-medium" type="number" min="0" max="98"></label><label>Changed by<input id="priority-operator" value="TMC Administrator"></label>
+    <div class="form-actions"><button class="btn primary">Save scoring configuration</button><span class="muted">Weights are normalized automatically. Boundaries require Medium &lt; High &lt; Critical.</span></div>
+  </form><p class="muted">Traffic disruption and accessibility values are operator estimates. Predicted severity and reported disruption may overlap; the priority score is not a probability of harm.</p><div id="priority-breakdown" class="table-wrap"></div><h3>Priority configuration change history</h3><div id="priority-history" class="table-wrap"></div></article>
+</section>
+
+<!-- Maintains DOT resource quantities and optional depot coordinates. -->
+<section class="page" id="inventory">
+  <div class="section-intro"><div><h2>DOT resource inventory</h2><p>Demonstration seed inventory is illustrative. Replace it with verified State DOT quantities and locations.</p></div></div>
+  <article class="panel"><h3>Add resource</h3><form id="resource-form" class="form-grid compact">
+    <label>Resource code<input id="r-code" required></label><label>Name<input id="r-name" required></label>
+    <label>Category<select id="r-category" required><option>Traffic management personnel</option><option>Road inspection teams</option><option>Road maintenance crews</option><option>DOT operational vehicles</option><option>Road clearance and maintenance equipment</option><option>Temporary traffic control equipment</option><option>Traffic diversion equipment and signage</option></select></label>
+    <label>Total quantity<input id="r-total" type="number" min="0" required></label><label>Available quantity<input id="r-available" type="number" min="0" required></label><label>Allocated quantity<input id="r-allocated" type="number" min="0" value="0" required></label>
+    <label>Location<input id="r-location"></label><label>Latitude<input id="r-lat" type="number" step="any"></label><label>Longitude<input id="r-lng" type="number" step="any"></label>
+    <div class="form-actions"><button class="btn primary">Add resource</button></div>
+  </form></article>
+  <article class="panel"><div id="resource-table" class="table-wrap"></div></article>
+</section>
+
+<!-- Generates advisory recommendations; a separate human review is required before allocation. -->
+<section class="page" id="recommendations">
+  <div class="section-intro"><div><h2>Resource recommendations and allocation</h2><p>Recommendations are advisory. Approval by a human operator is required before inventory changes.</p></div></div>
+  <article class="panel"><h3>Generate recommendations for incident</h3><p class="muted">Use the TMC code shown after registering an incident or a numeric record ID. Standalone severity predictions do not create incident records.</p><form id="recommend-form" class="inline-form"><label>Incident code or record ID<input id="recommend-incident-id" type="text" required placeholder="Paste an incident code, e.g. TMC-20261207-A1B2C3"></label><button class="btn primary">Generate recommendations</button></form></article>
+  <article class="panel"><div id="recommendation-table" class="table-wrap"></div></article>\n  <article class="panel"><h3>Add configurable recommendation rule</h3><form id="rule-form" class="form-grid compact">
+    <label>Rule name<input id="rule-name" required></label><label>Resource category<select id="rule-category"><option>Traffic management personnel</option><option>Road inspection teams</option><option>Road maintenance crews</option><option>DOT operational vehicles</option><option>Road clearance and maintenance equipment</option><option>Temporary traffic control equipment</option><option>Traffic diversion equipment and signage</option></select></label><label>Quantity<input id="rule-qty" type="number" min="1" value="1"></label>
+    <label>Minimum predicted severity<select id="rule-severity"><option value="">No condition</option><option value="2">2 or higher</option><option value="3">3 or higher</option><option value="4">4 only</option></select></label>
+    <label>Minimum disruption score<input id="rule-disruption" type="number" min="0" max="100"></label><label>Road obstruction<select id="rule-obstruction"><option value="">Any / unknown</option><option value="true">Yes</option><option value="false">No</option></select></label>
+    <label>Weather hazard<select id="rule-weather"><option value="">Any / unknown</option><option value="true">Yes</option><option value="false">No</option></select></label><label class="wide">Reason<input id="rule-reason" required></label><div class="form-actions"><button class="btn primary">Save recommendation rule</button></div>
+  </form></article>
+  <article class="panel"><h3>Configurable recommendation rules</h3><div id="rule-table" class="table-wrap"></div></article>
+  <article class="panel"><h3>Current and past allocations</h3><div id="allocation-table" class="table-wrap"></div></article>
+</section>
+
+<!-- Records interventions and displays incident status and intervention history. -->
+<section class="page" id="interventions">
+  <div class="section-intro"><div><h2>Intervention and incident history</h2><p>Record field interventions, review status changes and release history.</p></div></div>
+  <article class="panel"><h3>Record intervention</h3><form id="intervention-form" class="form-grid compact">
+    <label>Incident code or record ID<input id="v-incident" type="text" required placeholder="e.g. TMC-20261207-A1B2C3"></label><label>Intervention type<input id="v-type" required placeholder="Inspection, clearance, signage..."></label><label>Operator name<input id="v-operator" required></label><label class="wide">Notes<textarea id="v-notes" required></textarea></label><div class="form-actions"><button class="btn primary">Save intervention</button></div>
+  </form></article>
+  <div class="two-col"><article class="panel"><h3>Intervention history</h3><div id="intervention-table" class="table-wrap"></div></article><article class="panel"><h3>Incident status history</h3><div id="status-history-table" class="table-wrap"></div></article></div>
+</section>
+
+<!-- Displays saved classifier comparisons, holdout metrics, class report, and confusion matrix. -->
+<section class="page" id="models">
+  <div class="section-intro"><div><h2>Model performance evaluation</h2><p>Results are populated only after actual training and evaluation scripts have executed.</p></div></div>
+  <article class="panel"><h3>Supervised algorithm comparison</h3><div id="supervised-table" class="table-wrap"></div><div id="supervised-chart" class="chart"></div><div id="final-model-detail"></div></article>
+  <article class="panel"><h3>Class-wise final model report</h3><div id="class-report" class="table-wrap"></div><h3>Confusion matrix</h3><div id="confusion-matrix" class="chart"></div></article>
+</section>
+
+<!-- Applies export filters and links to generated research and model reports. -->
+<section class="page" id="reports">
+  <div class="section-intro"><div><h2>Reports and export</h2><p>Export current application records and access generated model/cluster reports.</p></div></div>
+  <article class="panel"><h3>Filter report records</h3><form id="report-filter-form" class="form-grid compact">
+    <label>From date<input id="report-date-from" type="date"></label><label>To date<input id="report-date-to" type="date"></label>
+    <label>Reported severity<select id="report-severity"><option value="">All</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+    <label>Priority<select id="report-priority"><option value="">All</option><option>Critical Priority</option><option>High Priority</option><option>Medium Priority</option><option>Low Priority</option></select></label>
+    <label>Incident status<select id="report-status-filter"><option value="">All</option><option>Reported</option><option>Under Assessment</option><option>Awaiting Approval</option><option>Resources Allocated</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select></label>
+    <div class="form-actions"><button class="btn primary">Apply filters to exports</button><button class="btn secondary" type="reset">Clear</button></div>
+  </form><div class="export-list"><a class="btn primary" id="export-csv" href="http://127.0.0.1:8000/api/reports/incidents.csv">Download filtered incident CSV</a><a class="btn secondary" id="export-pdf" href="http://127.0.0.1:8000/api/reports/summary.pdf">Download filtered incident PDF</a></div></article>
+  <article class="panel"><h3>Research artefacts</h3><p>Dataset audit, model comparison, clustering comparison and explainability files are saved under the project's <code>reports/</code> directory. Their presence depends on completed experiments.</p><div id="report-status"></div></article>
+</section>
+
+<!-- Displays the paginated audit trail of user-submitted changes. -->
+<section class="page" id="history">
+  <div class="section-intro"><div><h2>Change history</h2><p>Audit trail of submitted create, update, delete, approval and release operations.</p></div><button class="btn secondary" id="refresh-history" type="button">Refresh history</button></div>
+  <article class="panel"><div id="change-history-table" class="table-wrap"></div><div class="history-load-more"><button class="btn secondary" id="load-more-history" type="button">Load more changes</button></div></article>
+</section>
+<!-- Project, team, responsible-use, dataset, and external resource information. -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <section class="footer-column">
+      <h2><svg class="footer-symbol" aria-hidden="true"><use href="#icon-brand-road"></use></svg>Project</h2>
+      <p><strong>Integrated Urban Risk Analytics and Resource Prioritization System</strong></p>
+      <p>B.Tech II-I (KR24) · SDC-I · A.Y. 2026–27</p>
+      <p>Project School Group G-1659</p>
+      <p>Keshav Memorial Institute of Technology (KMIT), Hyderabad</p>
+    </section>
+    <section class="footer-column">
+      <h2><svg class="footer-symbol" aria-hidden="true"><use href="#icon-team"></use></svg>Team</h2>
+      <ul class="team-list">
+        <li>Chandika Sreesh Narayan (25BD1A050G) · CSE-A</li>
+        <li>Kanumuri Sravan (25BD1A050U) · CSE-A</li>
+        <li>Vaddekunta Parashuram (25BD1A051V) · CSE-A</li>
+        <li>Vaddepally Hariprasad (25BD1A051W) · CSE-A</li>
+      </ul>
+      <p><strong>Mentor:</strong> G Manasa</p>
+    </section>
+    <section class="footer-column">
+      <h2><svg class="footer-symbol" aria-hidden="true"><use href="#icon-responsible"></use></svg>Responsible use</h2>
+      <p>Academic decision-support prototype. Austin live reports are a limited public feed, separate from the historical model and TMC incident records. Recommendations are advisory, every allocation needs authorized DOT/TMC approval, and no resources are dispatched automatically.</p>
+    </section>
+    <section class="footer-column">
+      <h2><svg class="footer-symbol" aria-hidden="true"><use href="#icon-data"></use></svg>Data and links</h2>
+      <p>US Accidents (2016–2023), Moosavi et al. · 500k sample · CC BY-NC-SA 4.0 · Severity means reported traffic impact, not casualties.</p>
+      <nav class="footer-resource-links" aria-label="Project resources">
+        <a href="https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents/metadata" target="_blank" rel="noopener">Kaggle</a>
+        <a id="footer-api-link" href="/docs" target="_blank" rel="noopener">API Docs</a>
+        <a id="footer-github-link" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </section>
+  </div>
+  <div class="footer-bottom"><span>© 2026 Group G-1659, KMIT</span><span>Model: XGBoost · Clustering: K-Means</span></div>
+</footer>
+</main></div>
+<!-- Shared accessible dialog container; dashboard.js inserts fields for the selected CRUD action. -->
+<div class="modal-backdrop" id="crud-modal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="crud-modal-title">
+    <div class="modal-head"><h3 id="crud-modal-title">Edit record</h3><button type="button" class="modal-close" id="crud-modal-close" aria-label="Close">&times;</button></div>
+    <form id="crud-modal-form"></form>
+  </div>
+</div>
+<!-- Loads API configuration before the dashboard behavior that consumes it. -->
+<script src="js/config.js"></script><script src="js/dashboard.js?v=fast-dashboard-20261207"></script>
+</body></html>

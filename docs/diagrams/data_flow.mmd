@@ -1,0 +1,19 @@
+flowchart LR
+  OP[TMC Operator] -->|Manual incident report| FORM[Incident registration form]
+  FORM --> VALID[FastAPI validation]
+  VALID --> DB[(Incident database)]
+  VALID --> INF[ML inference]
+  INF --> PRED[Severity prediction]
+  INF --> CLUS[Historical cluster assignment]
+  DB --> PRI[Priority scoring]
+  PRED --> PRI
+  CLUS --> PRI
+  PRI --> REC[Rule-based DOT recommendations]
+  REC --> REVIEW[Authorized human review]
+  REVIEW -->|Approve / modify / reject| DEC{Decision}
+  DEC -->|Approve| ALLOC[Transactional resource allocation]
+  DEC -->|Reject| AUDIT[Recommendation audit]
+  ALLOC --> INV[(DOT inventory)]
+  ALLOC --> TRACK[Intervention tracking]
+  TRACK --> DB
+  AUDIT --> DB

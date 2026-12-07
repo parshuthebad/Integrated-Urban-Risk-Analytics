@@ -1,0 +1,16 @@
+flowchart TB
+  CSV[Uploaded historical CSV] --> ETL[Chunked inspection and preprocessing]
+  ETL --> TRAIN[Supervised and clustering experiments]
+  TRAIN --> ART[Persisted model and preprocessor artifacts]
+  UI[Vanilla HTML CSS JavaScript dashboard] <--> API[FastAPI REST API]
+  API <--> DB[(MySQL / SQLAlchemy)]
+  API --> INF[Inference service]
+  ART --> INF
+  INF --> SEV[Traffic-impact severity probabilities]
+  INF --> CL[Historical cluster and OOD check]
+  API --> PRI[Transparent weighted priority score]
+  API --> RULE[Configurable recommendation rules]
+  RULE --> INV[DOT resource inventory]
+  API --> HUMAN[Human review / approval]
+  HUMAN --> ALLOC[Transactional allocation and release]
+  ALLOC --> HIST[Intervention and status audit history]

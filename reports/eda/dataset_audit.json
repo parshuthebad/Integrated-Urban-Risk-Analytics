@@ -1,0 +1,580 @@
+{
+  "source_file": "US_Accidents_March23_sampled_500k.csv",
+  "file_size_bytes": 197199338,
+  "encoding": "UTF-8 compatible",
+  "delimiter": ",",
+  "rows": 500000,
+  "columns": 46,
+  "column_names": [
+    "ID",
+    "Source",
+    "Severity",
+    "Start_Time",
+    "End_Time",
+    "Start_Lat",
+    "Start_Lng",
+    "End_Lat",
+    "End_Lng",
+    "Distance(mi)",
+    "Description",
+    "Street",
+    "City",
+    "County",
+    "State",
+    "Zipcode",
+    "Country",
+    "Timezone",
+    "Airport_Code",
+    "Weather_Timestamp",
+    "Temperature(F)",
+    "Wind_Chill(F)",
+    "Humidity(%)",
+    "Pressure(in)",
+    "Visibility(mi)",
+    "Wind_Direction",
+    "Wind_Speed(mph)",
+    "Precipitation(in)",
+    "Weather_Condition",
+    "Amenity",
+    "Bump",
+    "Crossing",
+    "Give_Way",
+    "Junction",
+    "No_Exit",
+    "Railway",
+    "Roundabout",
+    "Station",
+    "Stop",
+    "Traffic_Calming",
+    "Traffic_Signal",
+    "Turning_Loop",
+    "Sunrise_Sunset",
+    "Civil_Twilight",
+    "Nautical_Twilight",
+    "Astronomical_Twilight"
+  ],
+  "sample_inferred_dtypes": {
+    "ID": "object",
+    "Source": "object",
+    "Severity": "int64",
+    "Start_Time": "object",
+    "End_Time": "object",
+    "Start_Lat": "float64",
+    "Start_Lng": "float64",
+    "End_Lat": "float64",
+    "End_Lng": "float64",
+    "Distance(mi)": "float64",
+    "Description": "object",
+    "Street": "object",
+    "City": "object",
+    "County": "object",
+    "State": "object",
+    "Zipcode": "object",
+    "Country": "object",
+    "Timezone": "object",
+    "Airport_Code": "object",
+    "Weather_Timestamp": "object",
+    "Temperature(F)": "float64",
+    "Wind_Chill(F)": "float64",
+    "Humidity(%)": "float64",
+    "Pressure(in)": "float64",
+    "Visibility(mi)": "float64",
+    "Wind_Direction": "object",
+    "Wind_Speed(mph)": "float64",
+    "Precipitation(in)": "float64",
+    "Weather_Condition": "object",
+    "Amenity": "bool",
+    "Bump": "bool",
+    "Crossing": "bool",
+    "Give_Way": "bool",
+    "Junction": "bool",
+    "No_Exit": "bool",
+    "Railway": "bool",
+    "Roundabout": "bool",
+    "Station": "bool",
+    "Stop": "bool",
+    "Traffic_Calming": "bool",
+    "Traffic_Signal": "bool",
+    "Turning_Loop": "bool",
+    "Sunrise_Sunset": "object",
+    "Civil_Twilight": "object",
+    "Nautical_Twilight": "object",
+    "Astronomical_Twilight": "object"
+  },
+  "target": {
+    "column": "Severity",
+    "counts": {
+      "2": 398142,
+      "3": 84520,
+      "4": 13064,
+      "1": 4274
+    },
+    "percentages": {
+      "2": 79.63,
+      "3": 16.9,
+      "4": 2.61,
+      "1": 0.85
+    },
+    "interpretation": "Ordinal reported traffic-impact severity, not an injury/fatality label"
+  },
+  "missing_values": {
+    "counts": {
+      "ID": 0,
+      "Source": 0,
+      "Severity": 0,
+      "Start_Time": 0,
+      "End_Time": 0,
+      "Start_Lat": 0,
+      "Start_Lng": 0,
+      "End_Lat": 220377,
+      "End_Lng": 220377,
+      "Distance(mi)": 0,
+      "Description": 1,
+      "Street": 691,
+      "City": 19,
+      "County": 0,
+      "State": 0,
+      "Zipcode": 116,
+      "Country": 0,
+      "Timezone": 507,
+      "Airport_Code": 1446,
+      "Weather_Timestamp": 7674,
+      "Temperature(F)": 10466,
+      "Wind_Chill(F)": 129017,
+      "Humidity(%)": 11130,
+      "Pressure(in)": 8928,
+      "Visibility(mi)": 11291,
+      "Wind_Direction": 11197,
+      "Wind_Speed(mph)": 36987,
+      "Precipitation(in)": 142616,
+      "Weather_Condition": 11101,
+      "Amenity": 0,
+      "Bump": 0,
+      "Crossing": 0,
+      "Give_Way": 0,
+      "Junction": 0,
+      "No_Exit": 0,
+      "Railway": 0,
+      "Roundabout": 0,
+      "Station": 0,
+      "Stop": 0,
+      "Traffic_Calming": 0,
+      "Traffic_Signal": 0,
+      "Turning_Loop": 0,
+      "Sunrise_Sunset": 1483,
+      "Civil_Twilight": 1483,
+      "Nautical_Twilight": 1483,
+      "Astronomical_Twilight": 1483
+    },
+    "percentages": {
+      "ID": 0.0,
+      "Source": 0.0,
+      "Severity": 0.0,
+      "Start_Time": 0.0,
+      "End_Time": 0.0,
+      "Start_Lat": 0.0,
+      "Start_Lng": 0.0,
+      "End_Lat": 44.08,
+      "End_Lng": 44.08,
+      "Distance(mi)": 0.0,
+      "Description": 0.0,
+      "Street": 0.14,
+      "City": 0.0,
+      "County": 0.0,
+      "State": 0.0,
+      "Zipcode": 0.02,
+      "Country": 0.0,
+      "Timezone": 0.1,
+      "Airport_Code": 0.29,
+      "Weather_Timestamp": 1.53,
+      "Temperature(F)": 2.09,
+      "Wind_Chill(F)": 25.8,
+      "Humidity(%)": 2.23,
+      "Pressure(in)": 1.79,
+      "Visibility(mi)": 2.26,
+      "Wind_Direction": 2.24,
+      "Wind_Speed(mph)": 7.4,
+      "Precipitation(in)": 28.52,
+      "Weather_Condition": 2.22,
+      "Amenity": 0.0,
+      "Bump": 0.0,
+      "Crossing": 0.0,
+      "Give_Way": 0.0,
+      "Junction": 0.0,
+      "No_Exit": 0.0,
+      "Railway": 0.0,
+      "Roundabout": 0.0,
+      "Station": 0.0,
+      "Stop": 0.0,
+      "Traffic_Calming": 0.0,
+      "Traffic_Signal": 0.0,
+      "Turning_Loop": 0.0,
+      "Sunrise_Sunset": 0.3,
+      "Civil_Twilight": 0.3,
+      "Nautical_Twilight": 0.3,
+      "Astronomical_Twilight": 0.3
+    }
+  },
+  "duplicate_ids": 0,
+  "duplicate_full_rows_hash_check": 0,
+  "states_count": 49,
+  "top_states": [
+    {
+      "state": "CA",
+      "records": 113274
+    },
+    {
+      "state": "FL",
+      "records": 56710
+    },
+    {
+      "state": "TX",
+      "records": 37355
+    },
+    {
+      "state": "SC",
+      "records": 24737
+    },
+    {
+      "state": "NY",
+      "records": 22594
+    },
+    {
+      "state": "NC",
+      "records": 21750
+    },
+    {
+      "state": "VA",
+      "records": 19515
+    },
+    {
+      "state": "PA",
+      "records": 19351
+    },
+    {
+      "state": "MN",
+      "records": 12333
+    },
+    {
+      "state": "OR",
+      "records": 11559
+    }
+  ],
+  "top_cities": [
+    {
+      "city": "Miami",
+      "records": 12141
+    },
+    {
+      "city": "Houston",
+      "records": 11031
+    },
+    {
+      "city": "Los Angeles",
+      "records": 10299
+    },
+    {
+      "city": "Charlotte",
+      "records": 8979
+    },
+    {
+      "city": "Dallas",
+      "records": 8245
+    },
+    {
+      "city": "Orlando",
+      "records": 6985
+    },
+    {
+      "city": "Austin",
+      "records": 6269
+    },
+    {
+      "city": "Raleigh",
+      "records": 5553
+    },
+    {
+      "city": "Nashville",
+      "records": 4689
+    },
+    {
+      "city": "Baton Rouge",
+      "records": 4625
+    }
+  ],
+  "top_weather_conditions": [
+    {
+      "condition": "Fair",
+      "records": 166053
+    },
+    {
+      "condition": "Mostly Cloudy",
+      "records": 65398
+    },
+    {
+      "condition": "Cloudy",
+      "records": 53107
+    },
+    {
+      "condition": "Clear",
+      "records": 52379
+    },
+    {
+      "condition": "Partly Cloudy",
+      "records": 45125
+    },
+    {
+      "condition": "Overcast",
+      "records": 24901
+    },
+    {
+      "condition": "Light Rain",
+      "records": 22718
+    },
+    {
+      "condition": "Scattered Clouds",
+      "records": 13030
+    },
+    {
+      "condition": "Light Snow",
+      "records": 8233
+    },
+    {
+      "condition": "Fog",
+      "records": 6445
+    }
+  ],
+  "source_counts": {
+    "Source1": 279623,
+    "Source2": 214044,
+    "Source3": 6333
+  },
+  "start_time_range_utc": [
+    "2016-01-14 20:18:33+00:00",
+    "2023-03-31 22:46:13+00:00"
+  ],
+  "weather_timestamp_range_utc": [
+    "2016-01-14 19:51:00+00:00",
+    "2023-03-31 22:55:00+00:00"
+  ],
+  "start_coordinate_bounds": {
+    "latitude_min": 24.562117,
+    "latitude_max": 48.999569,
+    "longitude_min": -124.49742,
+    "longitude_max": -67.48413000000001
+  },
+  "numeric_summary": {
+    "streaming_min_max_mean": {
+      "Start_Lat": {
+        "non_missing": 500000,
+        "mean": 36.206,
+        "min": 24.562,
+        "max": 49.0,
+        "missing_pct": 0.0
+      },
+      "Start_Lng": {
+        "non_missing": 500000,
+        "mean": -94.737,
+        "min": -124.497,
+        "max": -67.484,
+        "missing_pct": 0.0
+      },
+      "End_Lat": {
+        "non_missing": 279623,
+        "mean": 36.273,
+        "min": 24.57,
+        "max": 48.999,
+        "missing_pct": 44.08
+      },
+      "End_Lng": {
+        "non_missing": 279623,
+        "mean": -95.777,
+        "min": -124.497,
+        "max": -67.484,
+        "missing_pct": 44.08
+      },
+      "Distance(mi)": {
+        "non_missing": 500000,
+        "mean": 0.564,
+        "min": 0.0,
+        "max": 193.48,
+        "missing_pct": 0.0
+      },
+      "Temperature(F)": {
+        "non_missing": 489534,
+        "mean": 61.646,
+        "min": -77.8,
+        "max": 207.0,
+        "missing_pct": 2.09
+      },
+      "Wind_Chill(F)": {
+        "non_missing": 370983,
+        "mean": 58.229,
+        "min": -53.2,
+        "max": 207.0,
+        "missing_pct": 25.8
+      },
+      "Humidity(%)": {
+        "non_missing": 488870,
+        "mean": 64.835,
+        "min": 1.0,
+        "max": 100.0,
+        "missing_pct": 2.23
+      },
+      "Pressure(in)": {
+        "non_missing": 491072,
+        "mean": 29.537,
+        "min": 0.12,
+        "max": 38.44,
+        "missing_pct": 1.79
+      },
+      "Visibility(mi)": {
+        "non_missing": 488709,
+        "mean": 9.092,
+        "min": 0.0,
+        "max": 130.0,
+        "missing_pct": 2.26
+      },
+      "Wind_Speed(mph)": {
+        "non_missing": 463013,
+        "mean": 7.681,
+        "min": 0.0,
+        "max": 822.8,
+        "missing_pct": 7.4
+      },
+      "Precipitation(in)": {
+        "non_missing": 357384,
+        "mean": 0.008,
+        "min": 0.0,
+        "max": 10.13,
+        "missing_pct": 28.52
+      }
+    },
+    "sample_quantiles_first_100k": {
+      "Start_Lat": {
+        "0.01": 25.734,
+        "0.25": 33.429,
+        "0.5": 35.825,
+        "0.75": 40.109,
+        "0.99": 47.485
+      },
+      "Start_Lng": {
+        "0.01": -122.976,
+        "0.25": -117.241,
+        "0.5": -87.83,
+        "0.75": -80.354,
+        "0.99": -71.455
+      },
+      "End_Lat": {
+        "0.01": 25.688,
+        "0.25": 33.495,
+        "0.5": 36.179,
+        "0.75": 40.222,
+        "0.99": 47.243
+      },
+      "End_Lng": {
+        "0.01": -123.215,
+        "0.25": -117.773,
+        "0.5": -88.045,
+        "0.75": -80.257,
+        "0.99": -72.816
+      },
+      "Distance(mi)": {
+        "0.01": 0.0,
+        "0.25": 0.0,
+        "0.5": 0.029,
+        "0.75": 0.464,
+        "0.99": 6.907
+      },
+      "Temperature(F)": {
+        "0.01": 12.0,
+        "0.25": 49.0,
+        "0.5": 64.0,
+        "0.75": 76.0,
+        "0.99": 96.0
+      },
+      "Wind_Chill(F)": {
+        "0.01": -2.0,
+        "0.25": 42.9,
+        "0.5": 62.0,
+        "0.75": 75.0,
+        "0.99": 96.0
+      },
+      "Humidity(%)": {
+        "0.01": 12.0,
+        "0.25": 48.0,
+        "0.5": 67.0,
+        "0.75": 84.0,
+        "0.99": 100.0
+      },
+      "Pressure(in)": {
+        "0.01": 24.56,
+        "0.25": 29.36,
+        "0.5": 29.86,
+        "0.75": 30.03,
+        "0.99": 30.44
+      },
+      "Visibility(mi)": {
+        "0.01": 0.5,
+        "0.25": 10.0,
+        "0.5": 10.0,
+        "0.75": 10.0,
+        "0.99": 10.0
+      },
+      "Wind_Speed(mph)": {
+        "0.01": 0.0,
+        "0.25": 4.6,
+        "0.5": 7.0,
+        "0.75": 10.4,
+        "0.99": 23.0
+      },
+      "Precipitation(in)": {
+        "0.01": 0.0,
+        "0.25": 0.0,
+        "0.5": 0.0,
+        "0.75": 0.0,
+        "0.99": 0.18
+      }
+    }
+  },
+  "boolean_true_counts": {
+    "Amenity": 6191,
+    "Bump": 211,
+    "Crossing": 56253,
+    "Give_Way": 2362,
+    "Junction": 37007,
+    "No_Exit": 1245,
+    "Railway": 4320,
+    "Roundabout": 13,
+    "Station": 12998,
+    "Stop": 14063,
+    "Traffic_Calming": 466,
+    "Traffic_Signal": 74035,
+    "Turning_Loop": 0
+  },
+  "date_parse_failures_format_mixed": 0,
+  "outlier_validation": {
+    "coordinates_out_of_geographic_range": 0,
+    "humidity_outside_0_100": 0,
+    "negative_wind_speed": 0,
+    "temperature_outside_minus100_150F": 2,
+    "visibility_above_100mi": 3,
+    "negative_precipitation": 0
+  },
+  "year_counts": {
+    "2016": 26663,
+    "2017": 46514,
+    "2018": 57578,
+    "2019": 61852,
+    "2020": 76155,
+    "2021": 101740,
+    "2022": 113734,
+    "2023": 15764
+  },
+  "limitations": [
+    "500k sampled file; sampling procedure cannot be inferred from the CSV alone",
+    "data ends 2023-03-31; not a live feed",
+    "no verified injury/fatality outcome",
+    "no DOT resource inventory or actual deployment outcomes"
+  ]
+}
