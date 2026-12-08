@@ -32,6 +32,7 @@ FIGS=[
 ]
 
 def parse_table(lines):
+    """Convert Markdown table lines into rows, dropping separator rows."""
     rows=[]
     for line in lines:
         if not line.strip().startswith("|"): continue
@@ -41,6 +42,7 @@ def parse_table(lines):
     return rows
 
 def inline_md(s):
+    """Translate the report's basic Markdown formatting into ReportLab markup."""
     s=escape(s)
     s=re.sub(r"`([^`]+)`",r"<font name='Courier'>\1</font>",s)
     s=re.sub(r"\*\*(.+?)\*\*",r"<b>\1</b>",s)
@@ -49,6 +51,7 @@ def inline_md(s):
     return s
 
 def build_docx():
+    """Build the editable Word report from the project Markdown report and figures."""
     doc=Document()
     sec=doc.sections[0]
     sec.top_margin=Inches(.7); sec.bottom_margin=Inches(.7); sec.left_margin=Inches(.8); sec.right_margin=Inches(.8)
@@ -123,6 +126,7 @@ def build_docx():
     out=ROOT/"docs/PROJECT_REPORT.docx"; doc.save(out); return out
 
 def build_pdf():
+    """Build a print-ready PDF using the same report text, tables, and figures."""
     font_regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     font_bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     if Path(font_regular).exists():
@@ -172,7 +176,9 @@ def build_pdf():
             scale=min(maxw/img.imageWidth,maxh/img.imageHeight)
             img.drawWidth*=scale; img.drawHeight*=scale
             story.extend([img,Spacer(1,6)])
+    # Draw a consistent prototype label and page number on every PDF page.
     def footer(canvas,doc):
+        """Draw the report footer and current page number."""
         canvas.saveState(); canvas.setFont(basefont,7); canvas.setFillColor(colors.grey)
         canvas.drawCentredString(A4[0]/2,10*mm,f"Academic decision-support prototype · Page {doc.page}")
         canvas.restoreState()

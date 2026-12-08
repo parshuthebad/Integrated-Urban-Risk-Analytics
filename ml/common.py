@@ -57,12 +57,15 @@ def load_dataset(path: str):
 class QuantileClipper(BaseEstimator, TransformerMixin):
     """Winsorize numeric columns at training-only quantiles; never drops observations."""
     def __init__(self, lower=0.01, upper=0.99):
+        """Store the lower and upper quantiles used to cap numeric features."""
         self.lower=lower; self.upper=upper
     def fit(self, X, y=None):
+        """Learn clipping bounds from the current training partition."""
         values=np.asarray(X,dtype=float)
         self.lower_bounds_=np.nanquantile(values,self.lower,axis=0)
         self.upper_bounds_=np.nanquantile(values,self.upper,axis=0)
         return self
     def transform(self, X):
+        """Clip each feature to the quantiles learned during fitting."""
         values=np.asarray(X,dtype=float)
         return np.clip(values,self.lower_bounds_,self.upper_bounds_)

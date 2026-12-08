@@ -1,3 +1,4 @@
+"""Request schemas and boundary validation for incident and resource operations."""
 from datetime import datetime
 from typing import Optional, Any
 from pydantic import BaseModel, Field, ConfigDict, model_validator
@@ -17,6 +18,7 @@ def _validate_model_inputs(values):
             raise ValueError(f"{key} is outside its valid range.")
 
 class IncidentCreate(BaseModel):
+    """Validates operator input for registering a new incident."""
     model_config=ConfigDict(extra="forbid")
     incident_code: Optional[str]=None
     report_time: datetime
@@ -40,6 +42,7 @@ class IncidentCreate(BaseModel):
         return self
 
 class IncidentUpdate(BaseModel):
+    """Validates partial updates to an incident record."""
     operator_name: Optional[str]=None
     description: Optional[str]=None
     latitude: Optional[float]=Field(default=None,ge=-90,le=90)
@@ -60,6 +63,7 @@ class IncidentUpdate(BaseModel):
         return self
 
 class ResourceCreate(BaseModel):
+    """Validates a new resource and its inventory quantities."""
     resource_code: str
     name: str
     category: str
@@ -73,6 +77,7 @@ class ResourceCreate(BaseModel):
     operational_status: str="Operational"
 
 class ResourceUpdate(BaseModel):
+    """Validates editable resource fields while enforcing quantity bounds."""
     name: Optional[str]=None
     category: Optional[str]=None
     description: Optional[str]=None
@@ -85,27 +90,32 @@ class ResourceUpdate(BaseModel):
     operational_status: Optional[str]=None
 
 class ReviewRecommendation(BaseModel):
+    """Captures a human approval or rejection decision for a proposal."""
     operator_name: str
     approved: bool
     quantity: Optional[int]=Field(default=None,gt=0)
     note: str=""
 
 class ReleaseAllocation(BaseModel):
+    """Captures operator and notes when an allocation is returned to inventory."""
     operator_name: str
     notes: str=""
 
 class InterventionCreate(BaseModel):
+    """Validates a new operator-recorded intervention."""
     intervention_type: str
     notes: str=Field(min_length=1)
     operator_name: str
     allocation_id: Optional[int]=None
 
 class InterventionUpdate(BaseModel):
+    """Validates the fields that may be changed on an intervention."""
     intervention_type: Optional[str]=None
     notes: Optional[str]=Field(default=None,min_length=1)
     operator_name: Optional[str]=None
 
 class StatusChange(BaseModel):
+    """Captures the requested workflow status and operator-provided note."""
     status: str
     operator_name: str
     note: str=""

@@ -5,6 +5,7 @@ from sqlalchemy.orm import relationship
 from .database import Base
 
 class Incident(Base):
+    """Stores the operator-reported incident and its latest model assessment."""
     __tablename__="incidents"
     id=Column(Integer,primary_key=True)
     incident_code=Column(String(40),unique=True,index=True,nullable=False)
@@ -37,6 +38,7 @@ class Incident(Base):
     history=relationship("IncidentStatusHistory",back_populates="incident")
 
 class IncidentAssessment(Base):
+    """Keeps a historical snapshot of each prediction and priority assessment."""
     __tablename__="incident_assessments"
     id=Column(Integer,primary_key=True)
     incident_id=Column(Integer,ForeignKey("incidents.id",ondelete="CASCADE"),nullable=False,index=True)
@@ -53,6 +55,7 @@ class IncidentAssessment(Base):
     incident=relationship("Incident",back_populates="assessments")
 
 class Resource(Base):
+    """Tracks DOT inventory quantities, location, and operational status."""
     __tablename__="resources"
     id=Column(Integer,primary_key=True)
     resource_code=Column(String(40),unique=True,index=True,nullable=False)
@@ -72,6 +75,7 @@ class Resource(Base):
     )
 
 class Recommendation(Base):
+    """Stores a proposed resource match awaiting human review."""
     __tablename__="recommendations"
     id=Column(Integer,primary_key=True)
     incident_id=Column(Integer,ForeignKey("incidents.id",ondelete="CASCADE"),nullable=False,index=True)
@@ -87,6 +91,7 @@ class Recommendation(Base):
     __table_args__=(CheckConstraint("quantity > 0","ck_recommendation_positive"),)
 
 class Allocation(Base):
+    """Records approved resource assignments and their release lifecycle."""
     __tablename__="allocations"
     id=Column(Integer,primary_key=True)
     recommendation_id=Column(Integer,ForeignKey("recommendations.id"),nullable=False,unique=True)
@@ -105,6 +110,7 @@ class Allocation(Base):
     __table_args__=(CheckConstraint("quantity > 0","ck_allocation_positive"),)
 
 class Intervention(Base):
+    """Stores operator-recorded actions taken for an incident."""
     __tablename__="interventions"
     id=Column(Integer,primary_key=True)
     incident_id=Column(Integer,ForeignKey("incidents.id",ondelete="CASCADE"),nullable=False,index=True)
@@ -116,6 +122,7 @@ class Intervention(Base):
     incident=relationship("Incident",back_populates="interventions")
 
 class IncidentStatusHistory(Base):
+    """Audits each change to an incident's workflow status."""
     __tablename__="incident_status_history"
     id=Column(Integer,primary_key=True)
     incident_id=Column(Integer,ForeignKey("incidents.id",ondelete="CASCADE"),nullable=False,index=True)
@@ -126,6 +133,7 @@ class IncidentStatusHistory(Base):
     incident=relationship("Incident",back_populates="history")
 
 class PriorityConfig(Base):
+    """Persists the active priority scoring weights and thresholds."""
     __tablename__="priority_config"
     id=Column(Integer,primary_key=True)
     config_key=Column(String(80),unique=True,nullable=False)
@@ -134,6 +142,7 @@ class PriorityConfig(Base):
 
 
 class PriorityConfigHistory(Base):
+    """Stores old and new values whenever priority configuration changes."""
     __tablename__="priority_config_history"
     id=Column(Integer,primary_key=True)
     config_key=Column(String(80),nullable=False,index=True)
@@ -143,6 +152,7 @@ class PriorityConfigHistory(Base):
     changed_at=Column(DateTime,server_default=text("CURRENT_TIMESTAMP"))
 
 class History(Base):
+    """Provides a general audit trail for changes to operational records."""
     __tablename__="history"
     id=Column(Integer,primary_key=True)
     action=Column(String(30),nullable=False,index=True)
@@ -153,6 +163,7 @@ class History(Base):
     created_at=Column(DateTime,server_default=text("CURRENT_TIMESTAMP"),nullable=False,index=True)
 
 class RecommendationRule(Base):
+    """Defines configurable conditions for generating resource proposals."""
     __tablename__="recommendation_rules"
     id=Column(Integer,primary_key=True)
     name=Column(String(160),nullable=False,unique=True)

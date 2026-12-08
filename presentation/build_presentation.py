@@ -14,11 +14,13 @@ prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
 NAVY=RGBColor(7,26,45); BLUE=RGBColor(28,112,180); CYAN=RGBColor(55,181,211); INK=RGBColor(28,49,68); GREY=RGBColor(102,122,140); WHITE=RGBColor(255,255,255)
 
 def blank(bg=WHITE):
+    """Add a blank slide with the requested solid background color."""
     s=prs.slides.add_slide(prs.slide_layouts[6])
     fill=s.background.fill; fill.solid(); fill.fore_color.rgb=bg
     return s
 
 def textbox(s,x,y,w,h,text,size=18,color=INK,bold=False,font="Aptos",align=None):
+    """Place a consistently styled, optionally aligned text box on a slide."""
     box=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h))
     tf=box.text_frame; tf.word_wrap=True; tf.margin_left=Inches(.08); tf.margin_right=Inches(.08)
     tf.margin_top=Inches(.04); tf.margin_bottom=Inches(.04)
@@ -27,12 +29,14 @@ def textbox(s,x,y,w,h,text,size=18,color=INK,bold=False,font="Aptos",align=None)
     return box
 
 def title(s,heading,sub=None):
+    """Add the standard heading, optional subtitle, and accent line."""
     textbox(s,.55,.25,12.2,.55,heading,26,NAVY,True)
     if sub:textbox(s,.58,.85,12,.4,sub,11,GREY)
     sh=s.shapes.add_shape(MSO_SHAPE.RECTANGLE,Inches(.58),Inches(1.28),Inches(1.05),Inches(.05))
     sh.fill.solid();sh.fill.fore_color.rgb=CYAN;sh.line.fill.background()
 
 def bullets(s,items,x=.8,y=1.65,w=11.8,h=5.3,size=18):
+    """Place a vertically spaced bullet list within the requested slide region."""
     box=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h)); tf=box.text_frame;tf.word_wrap=True
     tf.margin_left=Inches(.08);tf.margin_right=Inches(.08)
     for i,item in enumerate(items):
@@ -40,6 +44,7 @@ def bullets(s,items,x=.8,y=1.65,w=11.8,h=5.3,size=18):
         p.text="• "+item;p.font.name="Aptos";p.font.size=Pt(size);p.font.color.rgb=INK;p.space_after=Pt(12)
 
 def image_slide(heading,path,sub=None):
+    """Add a report figure to a titled slide or explain when the figure is missing."""
     s=blank();title(s,heading,sub)
     p=Path(path)
     if p.exists():

@@ -1,0 +1,1 @@
+"""Backend application package for API, persistence, and business services."""

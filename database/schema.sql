@@ -49,6 +49,7 @@ CREATE TABLE priority_config (
 ;
 
 
+-- Preserve each changed scoring configuration with its actor and prior value.
 CREATE TABLE priority_config_history (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
 	config_key VARCHAR(80) NOT NULL, 
@@ -62,6 +63,7 @@ CREATE TABLE priority_config_history (
 ;
 
 
+-- Store an audit event for each relevant operational record change.
 CREATE TABLE history (
 	id INTEGER NOT NULL AUTO_INCREMENT,
 	action VARCHAR(30) NOT NULL,
@@ -93,6 +95,7 @@ CREATE TABLE recommendation_rules (
 ;
 
 
+-- Track DOT resource quantities, coordinates, and operational status.
 CREATE TABLE resources (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
 	resource_code VARCHAR(40) NOT NULL, 
@@ -136,6 +139,7 @@ CREATE TABLE incident_assessments (
 ;
 
 
+-- Record each incident workflow transition and the operator who made it.
 CREATE TABLE incident_status_history (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
 	incident_id INTEGER NOT NULL, 
@@ -171,6 +175,7 @@ CREATE TABLE recommendations (
 ;
 
 
+-- Track approved assignments, active status, and later resource release.
 CREATE TABLE allocations (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
 	recommendation_id INTEGER NOT NULL, 

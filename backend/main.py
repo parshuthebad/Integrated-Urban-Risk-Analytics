@@ -830,3 +830,7 @@ def download_shap_importance():
 # Downloads saved temporal validation results for the supervised model.
 def download_temporal_validation():
     return _report_download("reports/modeling/temporal_validation.json","temporal_validation.json","application/json")
+
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+app.mount("/app", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="frontend")

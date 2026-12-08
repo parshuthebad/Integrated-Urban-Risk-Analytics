@@ -1,7 +1,9 @@
+"""Build the architecture, workflow, use-case, and relational diagrams."""
 from graphviz import Digraph
 from pathlib import Path
 OUT=Path(__file__).parent
 def render(name, nodes, edges, rankdir="TB"):
+    """Render a labeled node-and-edge diagram as a PNG using Graphviz."""
     g=Digraph(name,format="png")
     g.attr(rankdir=rankdir,bgcolor="white",splines="ortho",nodesep=".35",ranksep=".55",dpi="160")
     g.attr("node",shape="box",style="rounded,filled",fillcolor="#eef5fb",color="#2b5b82",fontname="Arial",fontsize="10",margin=".12,.08")
@@ -11,6 +13,7 @@ def render(name, nodes, edges, rankdir="TB"):
     for a,b,label in edges:
         g.edge(a,b,label=label)
     g.render(filename=str(OUT/name),cleanup=True)
+# Draw the system overview and the incident workflow as separate diagrams.
 render("architecture",[
 ("csv","Uploaded historical CSV","cylinder"),("etl","Chunked audit / preprocessing","box"),
 ("train","Supervised + clustering training","box"),("art","Saved model artifacts","cylinder"),
@@ -43,7 +46,7 @@ render("use_case",[
 ("intervention","Record intervention","ellipse"),("reports","Export reports","ellipse")],
 [("tmc","reg",""),("tmc","assess",""),("tmc","intervention",""),("tmc","reports",""),
 ("sup","review",""),("sup","approve",""),("sup","release",""),("mgr","inventory",""),("mgr","rules","")],"LR")
-# ER diagram with compact record-shaped nodes.
+# Build the relational entity diagram separately because its record nodes need fields.
 g=Digraph("er",format="png"); g.attr(rankdir="LR",splines="polyline",nodesep=".35",ranksep=".6",dpi="160")
 g.attr("node",shape="record",fontname="Arial",fontsize="8",style="filled",fillcolor="#f4f8fc",color="#315f83")
 entities={

@@ -1,4 +1,6 @@
+-- Select the schema created by database/schema.sql.
 USE urban_risk;
+-- Insert the default scoring weights and priority classification thresholds.
 INSERT INTO priority_config (config_key, config_value) VALUES
 ('weights', JSON_OBJECT('severity',0.30,'traffic_disruption',0.25,'geographical_context',0.15,'historical_profile',0.15,'weather_environment',0.10,'accessibility_constraints',0.05)),
 ('thresholds', JSON_OBJECT('critical',80,'high',60,'medium',35));
