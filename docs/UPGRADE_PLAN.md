@@ -194,8 +194,13 @@ chosen hosting configuration before declaring readiness.
 
 ## Baseline and safeguards
 
-- Phase 0 baseline test execution was started during this audit; its result
-  must be recorded before Phase 1 begins.
+- Baseline validation is currently blocked: `pytest -q` produced no test result
+  after 180 seconds; a verbose rerun remained on
+  `tests/test_api.py::test_health_and_seeded_inventory` for more than 120
+  seconds. An isolated `TestClient` request to `/health` also did not return
+  within 90 seconds. These commands were stopped; the cause is undiagnosed.
+  Resolve the test/API startup hang and establish a passing baseline before
+  beginning Phase 1.
 - Preserve current working tree changes: this audit and plan do not modify
   existing application files or stage unrelated changes.
 - Keep advisory-only language, human approval, inventory constraints and
